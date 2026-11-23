@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Control de Marcajes 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+    }
+    .dark input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- MENÚ HAMBURGUESA LATERAL (DRAWER IZQUIERDA) -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <p class="text-sm font-bold leading-tight">Marcajes <span class="drawer-year-badge text-indigo-600 dark:text-indigo-400">2026</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Navegación principal</p>
+        </div>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" title="Cerrar menú">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+      <button type="button" onclick="switchTab('mensual')" id="tab-mensual" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+        <span class="text-base">📅</span>
+        <span>Registro Mensual</span>
+      </button>
+      <button type="button" onclick="switchTab('extras')" id="tab-extras" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="text-base">⏱️</span>
+        <span>Bolsa Horas Extras</span>
+      </button>
+      <button type="button" onclick="switchTab('azules')" id="tab-azules" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="text-base">🟦</span>
+        <span>Días Azules</span>
+      </button>
+      <button type="button" onclick="switchTab('dietas')" id="tab-dietas" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="text-base">🍽️</span>
+        <span>Dietas y Tarifas</span>
+      </button>
+      <button type="button" onclick="switchTab('anual')" id="tab-anual" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="text-base">📊</span>
+        <span>Resumen Anual</span>
+      </button>
+
+      <div class="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="switchTab('drive')" id="tab-drive" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="flex items-center gap-3">
+            <span class="text-base">☁️</span>
+            <span>Google Drive y Backups</span>
+          </span>
+          <span id="drawerDriveDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-2">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>Tema del sistema</span>
+        <span id="systemThemeLabel" class="font-semibold text-slate-700 dark:text-slate-200">Automático</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CABECERA LIMPIA -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-[1550px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Izquierda: Botón Hamburguesa + Título -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="openDrawer()" aria-label="Abrir menú" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 hidden sm:flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">Control de Marcajes</h1>
+            <p id="activeSectionSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Registro Mensual</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derecha: Selector de Mes + Selector de Año + Nuevo Año + Estado Drive -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Selector Mes -->
+        <select id="monthSelect" onchange="changeMonth(this.value)" title="Seleccionar Mes"
+          class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+        </select>
+
+        <!-- Selector Año -->
+        <select id="yearSelect" onchange="changeYear(this.value)" title="Seleccionar Año"
+          class="bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+        </select>
+
+        <!-- Botón Nuevo Año -->
+        <button type="button" onclick="openNewYearModal()" title="Crear un nuevo año"
+          class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1 cursor-pointer">
+          <span class="text-sm leading-none">+</span><span class="hidden md:inline">Nuevo Año</span>
+        </button>
+
+        <!-- Indicador rápido estado Drive -->
+        <button type="button" onclick="switchTab('drive')" id="headerDriveIndicator" title="Estado de sincronización Google Drive"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+          <span id="driveStatusDot" class="block w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1550px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: REGISTRO MENSUAL                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-mensual" class="space-y-5">
+      <!-- Fichaje rápido y reloj centrado -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+        <div class="lg:col-span-4 flex flex-col items-center justify-center text-center py-1 px-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Hora Actual</span>
+          <div id="liveClock" class="text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white my-0.5">--:--:--</div>
+          <div id="liveDateStr" class="text-xs font-medium text-slate-500 dark:text-slate-400 capitalize">--</div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-wrap items-center justify-center lg:justify-end gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl text-xs">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Fichar en:</span>
+            <input type="date" id="quickPunchDate" class="bg-transparent font-bold text-slate-800 dark:text-slate-100 focus:outline-none">
+          </div>
+          <button type="button" onclick="quickPunch('mi')" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 cursor-pointer">
+            ▶ Entrada Mañana
+          </button>
+          <button type="button" onclick="quickPunch('mo')" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 cursor-pointer">
+            ⏸ Salida Mañana
+          </button>
+          <button type="button" onclick="quickPunch('ti')" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 cursor-pointer">
+            ▶ Entrada Tarde
+          </button>
+          <button type="button" onclick="quickPunch('to')" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 cursor-pointer">
+            ⏹ Salida Tarde
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs Resumen del Mes -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+          <p class="text-[11px] font-semibold uppercase text-slate-400">Horas Trabajadas</p>
+          <p id="kpiTotalHours" class="text-xl font-extrabold tabular-nums mt-1 text-slate-800 dark:text-white">0:00</p>
+          <p id="kpiTargetHours" class="text-[11px] text-slate-500 mt-0.5">Objetivo: 160:00</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+          <p class="text-[11px] font-semibold uppercase text-slate-400">Balance Horas Extras</p>
+          <p id="kpiExtraHours" class="text-xl font-extrabold tabular-nums mt-1 text-emerald-600">+0:00</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Jornada base 8:00h</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+          <p class="text-[11px] font-semibold uppercase text-slate-400">Horas Festivas (Sáb)</p>
+          <p id="kpiHolidayHours" class="text-xl font-extrabold tabular-nums mt-1 text-indigo-600 dark:text-indigo-400">0:00</p>
+          <p id="kpiHolidayRateText" class="text-[11px] text-slate-500 mt-0.5">Tarifa: 18 €/h</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+          <p class="text-[11px] font-semibold uppercase text-slate-400">Bruto Extras + Fest.</p>
+          <p id="kpiGrossExtra" class="text-xl font-extrabold tabular-nums mt-1 text-slate-800 dark:text-white">0,00 €</p>
+          <p id="kpiNormalRateText" class="text-[11px] text-slate-500 mt-0.5">Laborable: 15 €/h</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs">
+          <p class="text-[11px] font-semibold uppercase text-slate-400">Total Dietas Mes</p>
+          <p id="kpiDietasTotal" class="text-xl font-extrabold tabular-nums mt-1 text-amber-600 dark:text-amber-400">0,00 €</p>
+          <p id="kpiDietasCount" class="text-[11px] text-slate-500 mt-0.5">0 días con dieta</p>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-3.5 text-white shadow-sm">
+          <p class="text-[11px] font-semibold uppercase text-indigo-200">Neto a Percibir</p>
+          <p id="kpiNetTotal" class="text-xl font-extrabold tabular-nums mt-1">0,00 €</p>
+          <p class="text-[11px] text-indigo-200 mt-0.5">Extras + Fest. - Dietas</p>
+        </div>
+      </div>
+
+      <!-- Layout Principal: Tabla de Marcajes + Planificador 40h y Cuadro Semanal -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Tabla de Marcajes (8 cols en xl) -->
+        <div class="xl:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="monthTableTitle" class="text-base font-bold">MARCAJES ENERO 2026</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Edita cualquier celda directamente; admite jornada partida (4 marcajes) o continua (2 marcajes).</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-medium">Fiesta / Vac.</span>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 font-medium">Día Azul</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 uppercase text-[10px] tracking-wider">
+                  <th class="py-2.5 px-2.5 font-bold">Fecha</th>
+                  <th class="py-2.5 px-2 font-bold">Día</th>
+                  <th class="py-2.5 px-2 text-center font-bold">Fiesta</th>
+                  <th class="py-2.5 px-2 font-bold text-emerald-700 dark:text-emerald-400">Ent. Mañana / Motivo</th>
+                  <th class="py-2.5 px-2 font-bold text-amber-700 dark:text-amber-400">Sal. Mañana</th>
+                  <th class="py-2.5 px-2 font-bold text-sky-700 dark:text-sky-400">Ent. Tarde</th>
+                  <th class="py-2.5 px-2 font-bold text-rose-700 dark:text-rose-400">Sal. Tarde</th>
+                  <th class="py-2.5 px-2 text-right font-bold">Total</th>
+                  <th class="py-2.5 px-2 text-right font-bold">Extras</th>
+                  <th class="py-2.5 px-2 font-bold">Comida / Dieta</th>
+                  <th class="py-2.5 px-2.5 text-right font-bold">Precio</th>
+                </tr>
+              </thead>
+              <tbody id="marcajesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Planificador Inteligente 40h Semanales + Cuadro Semanal (4 cols en xl) -->
+        <div class="xl:col-span-4 space-y-4">
+          <!-- PLANIFICADOR DE OBJETIVO 40H SEMANALES (COMO EL EXCEL) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/70 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300">
+                  <span>🎯</span> Planificador Objetivo 40:00h
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Cálculo de marcajes para cumplir las 40h semanales</p>
+              </div>
+              <select id="plannerWeekSelect" onchange="renderWeeklyPlanner()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold focus:outline-none cursor-pointer">
+              </select>
+            </div>
+
+            <!-- Resumen rápido semana seleccionada -->
+            <div id="plannerSummaryBox" class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+            </div>
+
+            <!-- Tabla día a día con horas reales vs estimadas para cuadrar 40h -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-200 dark:border-slate-800 uppercase text-[10px]">
+                    <th class="py-1.5 text-left">Día</th>
+                    <th class="py-1.5 text-center">Estado</th>
+                    <th class="py-1.5 text-right">Real / Obj.</th>
+                    <th class="py-1.5 text-right">Salida Sug.</th>
+                  </tr>
+                </thead>
+                <tbody id="plannerDaysBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Ajuste pausa comida estimada -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Pausa comida estimada (si falta tarde):</span>
+              <select id="plannerLunchBreakSelect" onchange="renderWeeklyPlanner()" class="bg-slate-100 dark:bg-slate-800 rounded-md px-2 py-0.5 font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <option value="45" selected>45 min (Comedor)</option>
+                <option value="60">1h 00m</option>
+                <option value="75">1h 15m (Menú)</option>
+                <option value="90">1h 30m</option>
+                <option value="0">0 min (Continua)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CUADRO HORAS SEMANAL DEL MES -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <h3 class="text-sm font-bold flex items-center gap-1.5 mb-3">
+              <span>📆</span> Cuadro Horas Semanal (L-V)
+            </h3>
+            <div id="weeklySummaryContainer" class="space-y-2.5"></div>
+          </div>
+
+          <!-- LIQUIDACIÓN ECONÓMICA -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">
+              <span>💶</span> Liquidación Económica Mensual
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">
+                <label class="block text-[10px] uppercase font-semibold text-slate-400">Precio Hora Lab. (€)</label>
+                <input type="number" step="0.5" id="rateLaborableInput" onchange="updateRates()" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 font-bold">
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">
+                <label class="block text-[10px] uppercase font-semibold text-slate-400">Precio Hora Fest. (€)</label>
+                <input type="number" step="0.5" id="rateFestivoInput" onchange="updateRates()" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 font-bold">
+              </div>
+            </div>
+            <div id="liquidationBreakdown" class="text-xs space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: BOLSA HORAS EXTRAS                                           -->
+    <!-- ===================================================================== -->
+    <section id="view-extras" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+          <p id="carryOverLabel" class="text-xs font-semibold text-slate-400 uppercase">Bolsa Anterior Arrastrada</p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <input type="text" id="carryOverHoursInput" value="41:00" onchange="updateCarryOver(this.value)" class="w-28 text-xl font-extrabold tabular-nums bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1 border border-slate-300 dark:border-slate-700">
+            <span class="text-xs text-slate-500">hh:mm</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+          <p id="extrasRealizadasLabel" class="text-xs font-semibold text-slate-400 uppercase">Realizadas Año</p>
+          <p id="totalExtrasRealizadas" class="text-2xl font-extrabold tabular-nums mt-1.5 text-emerald-600">+0:00</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+          <p id="extrasCobradasLabel" class="text-xs font-semibold text-slate-400 uppercase">Cobradas / Compensadas</p>
+          <p id="totalExtrasCobradas" class="text-2xl font-extrabold tabular-nums mt-1.5 text-amber-600">0:00</p>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-sm">
+          <p class="text-xs font-semibold text-emerald-100 uppercase">Total Bolsa Acumulada</p>
+          <p id="totalBolsaAcumulada" class="text-2xl font-extrabold tabular-nums mt-1.5">41:00</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+          <h2 id="extrasTableTitle" class="text-base font-bold">Control Anual de Bolsa de Horas Extras</h2>
+          <p class="text-xs text-slate-500">Las horas realizadas se calculan automáticamente desde cada hoja mensual. Puedes registrar horas cobradas o compensadas en cada mes.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100/80 dark:bg-slate-800/80 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Mes</th>
+                <th class="py-3 px-4 text-right">Realizadas Mes</th>
+                <th class="py-3 px-4 text-right">Cobradas / Compensadas (hh:mm)</th>
+                <th class="py-3 px-4 text-right">Balance Mes</th>
+                <th class="py-3 px-4 text-right">Bolsa Acumulada</th>
+              </tr>
+            </thead>
+            <tbody id="extrasTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: DÍAS AZULES                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-azules" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-sky-700 dark:text-sky-400">🟦 Cupo de Días Azules</h2>
+              <p class="text-xs text-slate-500">Histórico de días disponibles vs consumidos</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] uppercase text-slate-400 font-semibold block">Disponibles Total</span>
+              <span id="diasAzulesDisponibles" class="text-2xl font-extrabold text-sky-600">0</span>
+            </div>
+          </div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase">
+              <tr>
+                <th class="py-2 px-3">Año</th>
+                <th class="py-2 px-3 text-center">Nº Días</th>
+                <th class="py-2 px-3 text-center">Consumidos</th>
+                <th class="py-2 px-3 text-right">Saldo</th>
+              </tr>
+            </thead>
+            <tbody id="diasAzulesQuotaBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <input type="number" id="newQuotaYearInput" placeholder="Año (ej. 2027)" class="w-28 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+            <input type="number" id="newQuotaDaysInput" placeholder="Días (ej. 2)" class="w-24 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+            <button type="button" onclick="addBlueDayQuota()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">+ Añadir Cupo</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base font-bold">Listado de Días Azules Consumidos</h2>
+            <p class="text-xs text-slate-500">Sincronizado automáticamente cuando marcas un día como "DIA AZUL" en cualquier mes.</p>
+          </div>
+          <div id="diasAzulesListContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: DIETAS Y TARIFAS                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-dietas" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs max-w-3xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold">🍽️ Catálogo de Dietas y Precios</h2>
+            <p class="text-xs text-slate-500">Al seleccionar una dieta en el registro diario se asigna automáticamente su importe.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="newDietaName" placeholder="Nueva dieta..." class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs">
+            <input type="number" step="0.05" id="newDietaPrice" placeholder="Precio €" class="w-24 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs">
+            <button type="button" onclick="addNewDieta()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">+ Añadir</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-2.5 px-4">Concepto / Menú</th>
+                <th class="py-2.5 px-4 text-right">Precio (€)</th>
+                <th class="py-2.5 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="dietasCatalogBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 5: RESUMEN ANUAL                                                -->
+    <!-- ===================================================================== -->
+    <section id="view-anual" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="anualTableTitle" class="text-base font-bold">📊 Resumen Global Horas Año 2026</h2>
+            <p class="text-xs text-slate-500">Comparativa mensual de días laborables teóricos (8h/día) frente a horas registradas, extras y dietas.</p>
+          </div>
+          <div id="anualTotalsBadge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-[11px] uppercase text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Mes</th>
+                <th class="py-3 px-3 text-center">Días Teóricos</th>
+                <th class="py-3 px-3 text-right">Horas Teóricas</th>
+                <th class="py-3 px-3 text-right">Horas Reales</th>
+                <th class="py-3 px-3 text-right">Diferencia</th>
+                <th class="py-3 px-3 text-right">Dietas (€)</th>
+                <th class="py-3 px-4 text-right">Neto (€)</th>
+              </tr>
+            </thead>
+            <tbody id="anualTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 6: GOOGLE DRIVE, BACKUPS Y DESCARGA APP                         -->
+    <!-- ===================================================================== -->
+    <section id="view-drive" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Sincronización Google Drive -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">☁️</span>
+              <div>
+                <h2 class="text-base font-bold">Sincronización Automática con Google Drive</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Mantén tus marcajes sincronizados entre ordenador y móvil</p>
+              </div>
+            </div>
+            <span id="driveBadgeText" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Local</span>
+          </div>
+
+          <div id="driveStatusBanner" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-xs flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-800 dark:text-slate-100" id="driveBannerTitle">Modo Local (Sin vincular a Google Drive)</p>
+              <p class="text-slate-500 dark:text-slate-400 mt-0.5" id="driveBannerDesc">Tus datos se guardan localmente en este navegador.</p>
+            </div>
+            <span id="driveLastSyncTime" class="text-[11px] font-mono text-slate-400 shrink-0">--:--</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Google OAuth Client ID</label>
+              <input type="text" id="googleClientIdInput" placeholder="1234567890-abcdefg.apps.googleusercontent.com"
+                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveAndConnectDrive()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer">
+                🔗 Conectar y Sincronizar ahora
+              </button>
+              <button type="button" id="btnForcePullDrive" onclick="pullFromGoogleDrive(true)" class="hidden px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">
+                ⬇️ Descargar de Drive
+              </button>
+              <button type="button" id="btnForcePushDrive" onclick="pushToGoogleDrive(true)" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                ⬆️ Subir a Drive
+              </button>
+              <button type="button" id="btnDisconnectDrive" onclick="disconnectGoogleDrive()" class="hidden px-3 py-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 text-xs font-semibold cursor-pointer">
+                Desvincular
+              </button>
+            </div>
+          </div>
+
+          <details class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-xs">
+            <summary class="font-bold cursor-pointer text-indigo-600 dark:text-indigo-400">📖 Guía rápida: Alojar en GitHub Pages y vincular Google Drive (gratis)</summary>
+            <ol class="list-decimal list-inside space-y-1.5 mt-2.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li>Descarga esta app pulsando <strong>⬇️ Descargar App (index.html)</strong> en el panel derecho.</li>
+              <li>Sube el archivo <code>index.html</code> a un repositorio en <strong>GitHub</strong> y activa <strong>Settings → Pages</strong> para tener tu URL fija (ej. <code>https://tuusuario.github.io/marcajes/</code>).</li>
+              <li>En <strong>Google Cloud Console</strong>, crea un proyecto y habilita la <strong>Google Drive API</strong>.</li>
+              <li>En <em>Credenciales → Crear ID de cliente OAuth (Aplicación web)</em>, añade tu URL de GitHub Pages en <strong>Orígenes de JavaScript autorizados</strong>.</li>
+              <li>Pega el <strong>Client ID</strong> arriba y pulsa <strong>Conectar</strong>. Se creará el archivo <code>marcajes_cloud_sync.json</code> en tu Drive y se sincronizará automáticamente en PC y móvil.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Herramientas de Copia de Seguridad y Descarga -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+            <h2 class="text-base font-bold">💾 Descarga y Copias de Seguridad</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Exporta tus datos o descarga la aplicación actualizada</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" onclick="downloadSelfContainedApp()" class="w-full flex items-center justify-between p-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+              <span class="flex items-center gap-2"><span class="text-base">⬇️</span> Descargar App (index.html)</span>
+              <span class="text-[11px] bg-sky-700/70 px-2 py-0.5 rounded-md">Para GitHub / Móvil</span>
+            </button>
+
+            <button type="button" onclick="exportToCSV()" class="w-full flex items-center justify-between p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+              <span class="flex items-center gap-2"><span class="text-base">📄</span> Exportar Año Actual a CSV</span>
+              <span class="text-[11px] bg-emerald-700/70 px-2 py-0.5 rounded-md">Excel</span>
+            </button>
+
+            <button type="button" onclick="exportBackupJSON()" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer">
+              <span class="flex items-center gap-2"><span class="text-base">📦</span> Descargar Backup Completo (.json)</span>
+              <span class="text-[11px] text-slate-400">Todos los años</span>
+            </button>
+
+            <label class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer">
+              <span class="flex items-center gap-2"><span class="text-base">📂</span> Importar Backup (.json)</span>
+              <span class="text-[11px] text-slate-400">Restaurar archivo</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+            </label>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <button type="button" onclick="openConfirmResetModal()" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-xs font-semibold transition-colors cursor-pointer">
+                <span>↺</span> Restaurar Datos Originales del Excel 2026
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: GENERAR NUEVO AÑO -->
+  <div id="newYearModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2"><span>📅</span> Generar Nuevo Año</h3>
+        <button type="button" onclick="closeNewYearModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Año a crear (ej. 2025, 2027, 2028)</label>
+          <input type="number" id="newYearNumberInput" min="2000" max="2100" value="2027"
+            class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+          <input type="checkbox" id="newYearCarryOverCheck" checked class="mt-0.5 rounded text-indigo-600">
+          <div>
+            <span class="font-semibold block">Arrastrar saldo de Bolsa de Horas Extras</span>
+            <span class="text-slate-500 text-[11px]">Copia el saldo acumulado final del año anterior como bolsa inicial.</span>
+          </div>
+        </label>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+          <input type="checkbox" id="newYearHolidaysCheck" class="mt-0.5 rounded text-indigo-600">
+          <div>
+            <span class="font-semibold block">Precargar festivos nacionales básicos</span>
+            <span class="text-slate-500 text-[11px]">Marca automáticamente 1 Ene, 6 Ene, 1 May, 15 Ago, 12 Oct, 8 Dic y 25 Dic. Si se desmarca, se crea 100% en blanco.</span>
+          </div>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeNewYearModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="button" onclick="createNewYear()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer">Crear Año</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN RESTAURAR -->
+  <div id="confirmResetModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold">¿Restaurar datos originales del Excel 2026?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Se restablecerán los marcajes originales del Excel para 2026 y se eliminarán los años adicionales creados localmente.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmResetModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="button" onclick="executeResetData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Sí, restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 text-xs font-medium flex items-center gap-2">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">Guardado</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES Y DATOS ORIGINALES DEL EXCEL (MARCAJES 2026)
+    // =========================================================================
+    const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const WEEKDAYS_ES = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+    const STORAGE_KEY = 'marcajes_multiyear_v2';
+    const DRIVE_CFG_KEY = 'marcajes_gdrive_cfg_v1';
+    const DRIVE_FILE_NAME = 'marcajes_cloud_sync.json';
+
+    const DEFAULT_DIETAS = [
+      { name: 'Comedor', price: 0 },
+      { name: 'Casa', price: 0 },
+      { name: 'Invitado', price: 0 },
+      { name: 'Menú', price: 13.5 },
+      { name: 'Menú especial', price: 14.0 },
+      { name: 'Menú completo', price: 13.9 },
+      { name: 'Menú y café/cortado', price: 13.4 },
+      { name: 'Menú y carajillo', price: 13.6 },
+      { name: 'Menú Parellada', price: 10.5 },
+      { name: 'Menú y café Parellada', price: 11.9 },
+      { name: 'Menú fideuá', price: 12.75 },
+      { name: 'Menú fideuá + café', price: 14.5 },
+      { name: '1/2 Menú', price: 8.5 },
+      { name: 'Bocadillo', price: 5.0 },
+      { name: 'Caña y bocadillo', price: 7.0 },
+      { name: 'Cañas y bocadillo', price: 8.5 },
+      { name: 'Caña y 1/2 menú', price: 11.1 },
+      { name: 'Caña, 1/2 menú y cortado', price: 11.4 },
+      { name: 'Caña y menú', price: 14.1 },
+      { name: 'Cañas y menú', price: 14.3 },
+      { name: 'Caña, menú y cortado', price: 14.9 },
+      { name: 'Caña, menú y carajillo', price: 15.1 },
+      { name: 'Cañas, menú y supl', price: 18.5 },
+      { name: 'Mc Donalds', price: 10.21 },
+      { name: 'Otros', price: 0 }
+    ];
+
+    const DEFAULT_QUOTAS = [
+      { year: 2020, days: 10, fixedUsed: 10 },
+      { year: 2021, days: 7, fixedUsed: 7 },
+      { year: 2022, days: 7, fixedUsed: null },
+      { year: 2023, days: 4, fixedUsed: null },
+      { year: 2024, days: 5, fixedUsed: null },
+      { year: 2025, days: 4, fixedUsed: null },
+      { year: 2026, days: 1, fixedUsed: null }
+    ];
+
+    const HISTORICAL_BLUE_DAYS = {
+      2022: ['2022-01-14', '2022-05-10', '2022-12-30'],
+      2023: ['2023-01-05', '2023-03-06', '2023-05-08', '2023-05-12', '2023-06-09', '2023-07-11'],
+      2024: ['2024-01-31', '2024-05-07', '2024-06-17', '2024-06-27', '2024-06-28'],
+      2025: ['2025-03-03', '2025-05-05', '2025-12-15']
+    };
+
+    const EXCEL_2026_RAW = {
+      "Enero": [["2026-01-01","JUEVES",1,"AÑO NUEVO","","","","",0],["2026-01-02","VIERNES",1,"FIESTA","","","","",0],["2026-01-03","SÁBADO",0,"","","","","",0],["2026-01-04","DOMINGO",0,"","","","","",0],["2026-01-05","LUNES",1,"FIESTA","","","","",0],["2026-01-06","MARTES",1,"DIA DE REYES","","","","",0],["2026-01-07","MIÉRCOLES",0,"07:05","13:33","14:03","16:11","Comedor",0],["2026-01-08","JUEVES",0,"09:25","","","19:23","",0],["2026-01-09","VIERNES",0,"09:30","13:34","15:00","16:44","Menú",13.5],["2026-01-10","SÁBADO",0,"","","","","",0],["2026-01-11","DOMINGO",0,"","","","","",0],["2026-01-12","LUNES",0,"09:32","13:32","14:08","19:25","Comedor",0],["2026-01-13","MARTES",0,"09:23","13:33","14:16","19:33","Comedor",0],["2026-01-14","MIÉRCOLES",0,"08:39","13:35","14:50","19:09","Menú especial",14],["2026-01-15","JUEVES",0,"09:28","13:58","15:14","19:21","Menú",13.5],["2026-01-16","VIERNES",0,"09:21","13:51","15:17","16:28","Menú",13.5],["2026-01-17","SÁBADO",0,"","","","","",0],["2026-01-18","DOMINGO",0,"","","","","",0],["2026-01-19","LUNES",0,"09:32","13:25","14:19","18:57","Comedor",0],["2026-01-20","MARTES",0,"09:37","13:34","14:15","19:29","Comedor",0],["2026-01-21","MIÉRCOLES",0,"08:54","13:40","14:57","19:23","Menú especial",14],["2026-01-22","JUEVES",0,"09:35","14:00","15:19","19:57","Menú",13.5],["2026-01-23","VIERNES",0,"09:38","13:47","15:19","16:48","Otros",15],["2026-01-24","SÁBADO",0,"","","","","",0],["2026-01-25","DOMINGO",0,"","","","","",0],["2026-01-26","LUNES",0,"09:23","13:35","14:25","19:28","Comedor",0],["2026-01-27","MARTES",0,"09:23","14:08","15:16","19:37","Otros",17],["2026-01-28","MIÉRCOLES",1,"DIA AZUL","","","","",0],["2026-01-29","JUEVES",0,"08:47","13:47","14:25","19:46","Comedor",0],["2026-01-30","VIERNES",0,"09:24","13:59","15:38","16:40","Menú",13.5],["2026-01-31","SÁBADO",0,"","","","","",0]],
+      "Febrero": [["2026-02-01","DOMINGO",0,"","","","","",0],["2026-02-02","LUNES",0,"09:33","13:30","14:11","19:39","Comedor",0],["2026-02-03","MARTES",0,"09:29","13:17","14:11","19:35","Comedor",0],["2026-02-04","MIÉRCOLES",0,"09:39","15:45","16:21","19:53","Otros",3.02],["2026-02-05","JUEVES",0,"09:35","13:50","15:11","19:32","Menú",13.5],["2026-02-06","VIERNES",0,"09:40","13:37","14:54","16:03","Menú",13.5],["2026-02-07","SÁBADO",0,"","","","","",0],["2026-02-08","DOMINGO",0,"","","","","",0],["2026-02-09","LUNES",0,"09:30","","","15:02","Comedor",0],["2026-02-10","MARTES",0,"09:33","13:08","14:13","20:18","Comedor",0],["2026-02-11","MIÉRCOLES",0,"09:28","13:40","14:17","19:31","Comedor",0],["2026-02-12","JUEVES",0,"07:57","13:43","15:00","18:46","Menú",13.5],["2026-02-13","VIERNES",0,"09:24","13:51","15:25","16:28","Menú",13.5],["2026-02-14","SÁBADO",0,"","","","","",0],["2026-02-15","DOMINGO",0,"","","","","",0],["2026-02-16","LUNES",1,"DIA AZUL","","","","",0],["2026-02-17","MARTES",0,"09:26","13:20","13:56","19:35","Comedor",0],["2026-02-18","MIÉRCOLES",0,"09:23","14:01","15:09","18:22","Menú",13.5],["2026-02-19","JUEVES",0,"09:34","13:32","14:15","18:53","Comedor",0],["2026-02-20","VIERNES",0,"09:21","13:33","15:04","16:33","Menú",13.5],["2026-02-21","SÁBADO",0,"","","","","",0],["2026-02-22","DOMINGO",0,"","","","","",0],["2026-02-23","LUNES",0,"09:34","13:16","14:11","19:47","Comedor",0],["2026-02-24","MARTES",0,"09:35","13:26","14:14","19:39","Comedor",0],["2026-02-25","MIÉRCOLES",0,"09:23","14:00","16:42","19:48","Comedor",0],["2026-02-26","JUEVES",0,"09:38","14:31","15:24","20:03","Menú",13.5],["2026-02-27","VIERNES",0,"09:28","13:44","15:17","16:06","Menú",13.5],["2026-02-28","SÁBADO",0,"","","","","",0]],
+      "Marzo": [["2026-03-01","DOMINGO",0,"","","","","",0],["2026-03-02","LUNES",0,"09:40","13:27","14:17","19:41","Comedor",0],["2026-03-03","MARTES",0,"09:33","13:28","14:14","19:26","Comedor",0],["2026-03-04","MIÉRCOLES",0,"09:23","","","18:40","Comedor",0],["2026-03-05","JUEVES",0,"09:26","14:04","15:11","19:46","Menú",13.5],["2026-03-06","VIERNES",0,"09:32","14:17","15:30","15:57","Menú",13.5],["2026-03-07","SÁBADO",0,"","","","","",0],["2026-03-08","DOMINGO",0,"","","","","",0],["2026-03-09","LUNES",0,"09:30","13:20","14:17","19:34","Comedor",0],["2026-03-10","MARTES",0,"09:29","","","16:04","Comedor",0],["2026-03-11","MIÉRCOLES",0,"09:43","13:31","14:17","19:30","Comedor",0],["2026-03-12","JUEVES",0,"09:26","13:41","14:52","19:54","Menú",13.5],["2026-03-13","VIERNES",0,"09:28","13:55","15:15","15:59","Menú",13.5],["2026-03-14","SÁBADO",0,"","","","","",0],["2026-03-15","DOMINGO",0,"","","","","",0],["2026-03-16","LUNES",0,"09:45","13:25","14:20","19:41","Comedor",0],["2026-03-17","MARTES",0,"09:35","13:27","14:18","19:42","Comedor",0],["2026-03-18","MIÉRCOLES",0,"09:53","13:33","14:52","19:10","Menú",13.5],["2026-03-19","JUEVES",0,"09:28","14:06","15:16","19:22","Menú",13.5],["2026-03-20","VIERNES",0,"09:33","13:47","15:09","16:03","Menú",13.5],["2026-03-21","SÁBADO",0,"","","","","",0],["2026-03-22","DOMINGO",0,"","","","","",0],["2026-03-23","LUNES",0,"09:33","13:42","14:24","19:04","Comedor",0],["2026-03-24","MARTES",0,"09:32","13:23","14:13","19:32","Comedor",0],["2026-03-25","MIÉRCOLES",0,"09:33","13:30","14:12","19:27","Comedor",0],["2026-03-26","JUEVES",0,"09:37","14:18","15:33","19:27","Menú",13.5],["2026-03-27","VIERNES",0,"09:30","13:39","15:16","16:26","Menú",13.5],["2026-03-28","SÁBADO",0,"","","","","",0],["2026-03-29","DOMINGO",0,"","","","","",0],["2026-03-30","LUNES",0,"07:00","","","16:01","Comedor",0],["2026-03-31","MARTES",0,"06:43","13:33","14:32","17:53","Comedor",0]],
+      "Abril": [["2026-04-01","MIÉRCOLES",0,"06:45","13:40","15:11","17:50","Menú",13.5],["2026-04-02","JUEVES",1,"JUEVES SANTO","","","","",0],["2026-04-03","VIERNES",1,"VIERNES SANTO","","","","",0],["2026-04-04","SÁBADO",0,"","","","","",0],["2026-04-05","DOMINGO",0,"","","","","",0],["2026-04-06","LUNES",1,"LUNES DE PASCUA","","","","",0],["2026-04-07","MARTES",0,"09:34","13:27","14:19","20:32","Comedor",0],["2026-04-08","MIÉRCOLES",0,"09:29","13:35","14:10","18:41","Comedor",0],["2026-04-09","JUEVES",0,"09:25","14:22","15:31","18:59","Menú",13.5],["2026-04-10","VIERNES",0,"09:27","13:50","15:27","16:48","Menú",13.5],["2026-04-11","SÁBADO",0,"","","","","",0],["2026-04-12","DOMINGO",0,"","","","","",0],["2026-04-13","LUNES",0,"10:10","13:37","14:12","19:41","Comedor",0],["2026-04-14","MARTES",0,"09:28","13:32","14:21","19:48","Comedor",0],["2026-04-15","MIÉRCOLES",0,"09:25","14:24","14:54","19:01","Comedor",0],["2026-04-16","JUEVES",0,"09:26","13:41","14:50","19:46","Menú",13.5],["2026-04-17","VIERNES",0,"09:29","","","16:06","Menú",13.5],["2026-04-18","SÁBADO",0,"","","","","",0],["2026-04-19","DOMINGO",0,"","","","","",0],["2026-04-20","LUNES",0,"09:33","13:31","14:13","19:21","Comedor",0],["2026-04-21","MARTES",0,"09:33","13:37","14:28","19:45","Comedor",0],["2026-04-22","MIÉRCOLES",0,"09:34","13:23","14:07","19:52","Comedor",0],["2026-04-23","JUEVES",0,"09:47","13:39","14:57","19:15","Menú",13.5],["2026-04-24","VIERNES",0,"09:22","13:50","15:12","16:05","Menú",13.5],["2026-04-25","SÁBADO",0,"","","","","",0],["2026-04-26","DOMINGO",0,"","","","","",0],["2026-04-27","LUNES",0,"09:42","13:57","15:30","20:08","Invitado",0],["2026-04-28","MARTES",0,"09:27","13:32","14:34","19:56","Comedor",0],["2026-04-29","MIÉRCOLES",0,"09:23","13:16","14:02","19:46","Comedor",0],["2026-04-30","JUEVES",0,"07:43","13:36","15:15","16:04","Menú",13.5]],
+      "Mayo": [["2026-05-01","VIERNES",1,"DIA DEL TRABAJADOR","","","","",0],["2026-05-02","SÁBADO",0,"","","","","",0],["2026-05-03","DOMINGO",0,"","","","","",0],["2026-05-04","LUNES",0,"09:35","13:26","14:17","19:30","Comedor",0],["2026-05-05","MARTES",0,"09:42","13:23","14:13","19:52","Comedor",0],["2026-05-06","MIÉRCOLES",0,"09:29","13:31","14:44","19:53","Menú",13.5],["2026-05-07","JUEVES",0,"09:35","13:31","13:58","16:06","Comedor",0],["2026-05-08","VIERNES",1,"DIA AZUL","","","","",0],["2026-05-09","SÁBADO",0,"","","","","",0],["2026-05-10","DOMINGO",0,"","","","","",0],["2026-05-11","LUNES",0,"09:22","13:32","14:25","19:29","Comedor",0],["2026-05-12","MARTES",0,"10:28","","","19:50","Comedor",0],["2026-05-13","MIÉRCOLES",0,"09:26","13:23","14:14","19:55","Comedor",0],["2026-05-14","JUEVES",0,"09:31","13:34","15:03","19:26","Menú",13.5],["2026-05-15","VIERNES",0,"08:56","13:18","14:34","15:36","Menú",13.5],["2026-05-16","SÁBADO",0,"","","","","",0],["2026-05-17","DOMINGO",0,"","","","","",0],["2026-05-18","LUNES",0,"09:42","13:06","13:49","16:42","Comedor",0],["2026-05-19","MARTES",0,"09:41","13:19","14:07","20:07","Comedor",0],["2026-05-20","MIÉRCOLES",0,"09:33","13:23","14:16","20:04","Comedor",0],["2026-05-21","JUEVES",0,"08:23","14:07","15:12","20:03","Menú",13.5],["2026-05-22","VIERNES",0,"07:34","13:40","15:07","16:18","Menú",13.5],["2026-05-23","SÁBADO",0,"","","","","",0],["2026-05-24","DOMINGO",0,"","","","","",0],["2026-05-25","LUNES",1,"SEGUNDA PASCUA","","","","",0],["2026-05-26","MARTES",0,"09:30","13:40","14:30","20:27","Comedor",0],["2026-05-27","MIÉRCOLES",0,"09:53","13:37","14:41","19:33","Menú",13.5],["2026-05-28","JUEVES",0,"09:37","13:25","14:05","19:40","Comedor",0],["2026-05-29","VIERNES",0,"09:32","13:31","14:47","16:05","Menú",13.5],["2026-05-30","SÁBADO",0,"","","","","",0],["2026-05-31","DOMINGO",0,"","","","","",0]],
+      "Junio": [["2026-06-01","LUNES",0,"09:37","13:14","14:08","20:12","Comedor",0],["2026-06-02","MARTES",0,"09:30","13:09","13:49","18:41","Comedor",0],["2026-06-03","MIÉRCOLES",0,"09:34","13:25","14:05","18:30","Comedor",0],["2026-06-04","JUEVES",0,"10:24","13:43","14:52","19:37","Menú",13.5],["2026-06-05","VIERNES",0,"09:09","13:48","15:17","17:30","Menú",13.5],["2026-06-06","SÁBADO",0,"","","","","",0],["2026-06-07","DOMINGO",0,"","","","","",0],["2026-06-08","LUNES",0,"09:52","13:05","13:45","19:12","Comedor",0],["2026-06-09","MARTES",0,"09:36","13:09","13:46","19:11","Comedor",0],["2026-06-10","MIÉRCOLES",1,"DIA AZUL","","","","",0],["2026-06-11","JUEVES",0,"09:38","13:10","14:11","19:22","Menú",13.5],["2026-06-12","VIERNES",0,"09:51","13:47","15:09","17:07","Menú",13.5],["2026-06-13","SÁBADO",0,"","","","","",0],["2026-06-14","DOMINGO",0,"","","","","",0],["2026-06-15","LUNES",0,"09:25","13:22","13:56","18:18","Comedor",0],["2026-06-16","MARTES",0,"09:23","13:26","13:58","19:30","Comedor",0],["2026-06-17","MIÉRCOLES",0,"12:30","","","17:30","",0],["2026-06-18","JUEVES",0,"09:24","13:42","14:52","19:05","Menú",13.5],["2026-06-19","VIERNES",0,"09:24","13:46","15:18","16:56","Menú",13.5],["2026-06-20","SÁBADO",0,"","","","","",0],["2026-06-21","DOMINGO",0,"","","","","",0],["2026-06-22","LUNES",0,"09:25","13:32","14:16","18:25","Comedor",0],["2026-06-23","MARTES",0,"09:20","","","13:55","Casa",0],["2026-06-24","MIÉRCOLES",1,"SAN JUAN","","","","",0],["2026-06-25","JUEVES",0,"09:26","13:08","14:23","18:56","Menú",13.5],["2026-06-26","VIERNES",0,"09:14","14:14","15:03","16:24","Menú",13.5],["2026-06-27","SÁBADO",0,"","","","","",0],["2026-06-28","DOMINGO",0,"","","","","",0],["2026-06-29","LUNES",1,"VACACIONES","","","","",0],["2026-06-30","MARTES",1,"VACACIONES","","","","",0]],
+      "Julio": [["2026-07-01","MIÉRCOLES",1,"VACACIONES","","","","",0],["2026-07-02","JUEVES",1,"VACACIONES","","","","",0],["2026-07-03","VIERNES",1,"VACACIONES","","","","",0],["2026-07-04","SÁBADO",0,"","","","","",0],["2026-07-05","DOMINGO",0,"","","","","",0],["2026-07-06","LUNES",0,"09:45","13:22","14:11","19:18","Comedor",0],["2026-07-07","MARTES",0,"09:15","13:33","14:08","19:48","Comedor",0],["2026-07-08","MIÉRCOLES",0,"09:30","13:20","14:02","17:51","Comedor",0],["2026-07-09","JUEVES",0,"09:42","13:40","14:26","18:36","Comedor",0],["2026-07-10","VIERNES",0,"09:34","13:57","15:22","17:20","Menú",13.5],["2026-07-11","SÁBADO",0,"","","","","",0],["2026-07-12","DOMINGO",0,"","","","","",0],["2026-07-13","LUNES",0,"09:27","13:35","14:20","19:01","Comedor",0],["2026-07-14","MARTES",0,"09:30","13:30","14:27","18:55","Comedor",0],["2026-07-15","MIÉRCOLES",0,"09:24","13:27","14:01","18:50","Comedor",0],["2026-07-16","JUEVES",0,"09:32","13:21","14:14","19:24","Comedor",0],["2026-07-17","VIERNES",0,"09:32","13:32","14:46","17:00","Menú",13.5],["2026-07-18","SÁBADO",0,"","","","","",0],["2026-07-19","DOMINGO",0,"","","","","",0],["2026-07-20","LUNES",0,"09:35","13:37","14:30","19:13","Bocadillo",5],["2026-07-21","MARTES",0,"09:28","13:43","15:23","19:10","Casa",0],["2026-07-22","MIÉRCOLES",0,"09:29","13:48","15:01","19:14","Menú",13.5],["2026-07-23","JUEVES",0,"09:25","14:03","14:38","19:21","Comedor",0],["2026-07-24","VIERNES",0,"09:30","13:38","14:34","17:14","Menú",13.5],["2026-07-25","SÁBADO",0,"","","","","",0],["2026-07-26","DOMINGO",0,"","","","","",0],["2026-07-27","LUNES",1,"DIA AZUL","","","","",0],["2026-07-28","MARTES",1,"DIA AZUL","","","","",0],["2026-07-29","MIÉRCOLES",1,"DIA AZUL","","","","",0],["2026-07-30","JUEVES",0,"08:26","13:30","14:56","19:00","Menú",13.5],["2026-07-31","VIERNES",0,"07:46","13:37","15:10","17:06","Menú",13.5]],
+      "Agosto": [["2026-08-01","SÁBADO",0,"","","","","",0],["2026-08-02","DOMINGO",0,"","","","","",0],["2026-08-03","LUNES",0,"07:42","14:37","15:00","17:14","Comedor",0],["2026-08-04","MARTES",0,"07:50","13:17","13:37","16:43","Comedor",0],["2026-08-05","MIÉRCOLES",0,"07:40","13:15","14:07","17:19","Comedor",0],["2026-08-06","JUEVES",0,"07:04","14:12","15:31","16:51","Menú",13.5],["2026-08-07","VIERNES",0,"07:05","","","14:01","Casa",0],["2026-08-08","SÁBADO",0,"","","","","",0],["2026-08-09","DOMINGO",0,"","","","","",0],["2026-08-10","LUNES",1,"VACACIONES","","","","",0],["2026-08-11","MARTES",1,"VACACIONES","","","","",0],["2026-08-12","MIÉRCOLES",1,"VACACIONES","","","","",0],["2026-08-13","JUEVES",1,"VACACIONES","","","","",0],["2026-08-14","VIERNES",1,"VACACIONES","","","","",0],["2026-08-15","SÁBADO",0,"","","","","",0],["2026-08-16","DOMINGO",0,"","","","","",0],["2026-08-17","LUNES",1,"VACACIONES","","","","",0],["2026-08-18","MARTES",1,"VACACIONES","","","","",0],["2026-08-19","MIÉRCOLES",1,"VACACIONES","","","","",0],["2026-08-20","JUEVES",1,"VACACIONES","","","","",0],["2026-08-21","VIERNES",1,"VACACIONES","","","","",0],["2026-08-22","SÁBADO",0,"","","","","",0],["2026-08-23","DOMINGO",0,"","","","","",0],["2026-08-24","LUNES",0,"06:04","","","15:27","Comedor",0],["2026-08-25","MARTES",0,"06:01","","","15:23","Comedor",0],["2026-08-26","MIÉRCOLES",0,"06:03","13:31","14:13","16:14","Comedor",0],["2026-08-27","JUEVES",0,"05:58","13:22","14:30","16:39","Menú",13.5],["2026-08-28","VIERNES",0,"05:58","","","14:16","Casa",0],["2026-08-29","SÁBADO",0,"","","","","",0],["2026-08-30","DOMINGO",0,"","","","","",0],["2026-08-31","LUNES",0,"09:28","13:40","14:25","19:17","Comedor",0]],
+      "Septiembre": [["2026-09-01","MARTES",0,"09:33","13:28","14:04","19:13","Comedor",0],["2026-09-02","MIÉRCOLES",0,"09:58","13:17","14:04","18:53","Comedor",0],["2026-09-03","JUEVES",0,"09:25","","","16:00","Casa",0],["2026-09-04","VIERNES",0,"09:26","14:02","15:07","17:22","Menú",13.5],["2026-09-05","SÁBADO",0,"","","","","",0],["2026-09-06","DOMINGO",0,"","","","","",0],["2026-09-07","LUNES",0,"08:21","13:18","14:06","18:05","Comedor",0],["2026-09-08","MARTES",0,"09:37","13:09","14:16","19:02","Comedor",0],["2026-09-09","MIÉRCOLES",0,"07:06","13:11","13:41","16:59","Comedor",0],["2026-09-10","JUEVES",0,"09:52","13:14","14:20","17:09","Menú",13.5],["2026-09-11","VIERNES",1,"DIADA DE CATALUNYA","","","","",0],["2026-09-12","SÁBADO",0,"","","","","",0],["2026-09-13","DOMINGO",0,"","","","","",0],["2026-09-14","LUNES",0,"09:33","13:32","14:17","19:00","Comedor",0],["2026-09-15","MARTES",0,"09:19","13:15","13:56","19:23","Comedor",0],["2026-09-16","MIÉRCOLES",0,"09:12","13:41","14:17","18:02","Comedor",0],["2026-09-17","JUEVES",0,"09:13","13:06","13:53","18:37","Comedor",0],["2026-09-18","VIERNES",0,"09:12","13:31","14:54","16:50","",0],["2026-09-19","SÁBADO",0,"","","","","",0],["2026-09-20","DOMINGO",0,"","","","","",0],["2026-09-21","LUNES",0,"09:20","13:24","14:16","18:42","Comedor",0],["2026-09-22","MARTES",0,"09:18","13:32","14:22","19:21","Comedor",0],["2026-09-23","MIÉRCOLES",0,"09:21","13:25","14:31","20:27","Menú",13.5],["2026-09-24","JUEVES",1,"FESTA DE LA MERCÈ","","","","",0],["2026-09-25","VIERNES",1,"PUENTE","","","","",0],["2026-09-26","SÁBADO",0,"","","","","",0],["2026-09-27","DOMINGO",0,"","","","","",0],["2026-09-28","LUNES",0,"09:20","13:12","14:08","18:59","Comedor",0],["2026-09-29","MARTES",0,"09:04","13:19","14:14","19:28","Comedor",0],["2026-09-30","MIÉRCOLES",0,"09:17","13:19","14:07","18:53","",0]],
+      "Octubre": [["2026-10-01","JUEVES",0,"09:15","13:21","14:31","18:47","Menú",13.5],["2026-10-02","VIERNES",0,"09:26","13:38","14:56","17:31","Menú",13.5],["2026-10-03","SÁBADO",0,"","","","","",0],["2026-10-04","DOMINGO",0,"","","","","",0],["2026-10-05","LUNES",0,"09:36","13:19","14:09","19:00","Comedor",0],["2026-10-06","MARTES",0,"09:41","13:14","14:12","19:30","Comedor",0],["2026-10-07","MIÉRCOLES",0,"09:43","13:33","14:17","19:27","Comedor",0],["2026-10-08","JUEVES",0,"09:29","13:19","14:40","19:02","Menú",13.5],["2026-10-09","VIERNES",0,"09:30","13:32","14:59","17:09","Menú",13.5],["2026-10-10","SÁBADO",0,"","","","","",0],["2026-10-11","DOMINGO",0,"","","","","",0],["2026-10-12","LUNES",1,"DIA DE LA HISPANIDAD","","","","",0],["2026-10-13","MARTES",0,"09:35","14:30","17:15","19:31","Bocadillo",5],["2026-10-14","MIÉRCOLES",0,"09:28","13:25","14:03","19:49","Comedor",0],["2026-10-15","JUEVES",0,"09:20","14:09","15:11","19:05","Menú",13.5],["2026-10-16","VIERNES",0,"10:05","13:49","15:05","16:57","Menú",13.5],["2026-10-17","SÁBADO",0,"","","","","",0],["2026-10-18","DOMINGO",0,"","","","","",0],["2026-10-19","LUNES",0,"09:44","14:15","14:33","18:57","Comedor",0],["2026-10-20","MARTES",0,"09:45","13:30","14:14","18:35","Comedor",0],["2026-10-21","MIÉRCOLES",0,"09:41","14:11","15:04","18:46","Comedor",0],["2026-10-22","JUEVES",0,"09:32","13:18","14:40","18:38","Menú",13.5],["2026-10-23","VIERNES",0,"09:50","13:36","14:56","16:52","Menú",13.5],["2026-10-24","SÁBADO",0,"","","","","",0],["2026-10-25","DOMINGO",0,"","","","","",0],["2026-10-26","LUNES",0,"09:34","13:49","14:22","18:59","Comedor",0],["2026-10-27","MARTES",0,"09:16","13:27","14:09","19:17","Comedor",0],["2026-10-28","MIÉRCOLES",0,"09:29","","","18:33","Comedor",0],["2026-10-29","JUEVES",0,"09:10","13:45","15:04","19:00","Menú",13.5],["2026-10-30","VIERNES",0,"08:05","13:52","15:10","16:59","Menú",13.5],["2026-10-31","SÁBADO",0,"","","","","",0]],
+      "Noviembre": [["2026-11-01","DOMINGO",0,"","","","","",0],["2026-11-02","LUNES",0,"09:56","13:33","14:10","19:12","Comedor",0],["2026-11-03","MARTES",0,"09:30","14:09","14:40","18:50","Comedor",0],["2026-11-04","MIÉRCOLES",0,"09:44","13:58","14:31","19:46","Comedor",0],["2026-11-05","JUEVES",0,"09:53","13:35","14:47","19:43","Menú",13.5],["2026-11-06","VIERNES",0,"09:28","13:18","14:38","17:19","Menú",13.5],["2026-11-07","SÁBADO",0,"","","","","",0],["2026-11-08","DOMINGO",0,"","","","","",0],["2026-11-09","LUNES",0,"09:32","13:22","14:07","19:22","Comedor",0],["2026-11-10","MARTES",0,"09:29","","","19:33","Comedor",0],["2026-11-11","MIÉRCOLES",0,"09:28","13:23","14:13","19:00","Comedor",0],["2026-11-12","JUEVES",0,"","","","","",0],["2026-11-13","VIERNES",0,"","","","","",0],["2026-11-14","SÁBADO",0,"","","","","",0],["2026-11-15","DOMINGO",0,"","","","","",0],["2026-11-16","LUNES",0,"","","","","",0],["2026-11-17","MARTES",0,"","","","","",0],["2026-11-18","MIÉRCOLES",0,"","","","","",0],["2026-11-19","JUEVES",0,"","","","","",0],["2026-11-20","VIERNES",0,"","","","","",0],["2026-11-21","SÁBADO",0,"","","","","",0],["2026-11-22","DOMINGO",0,"","","","","",0],["2026-11-23","LUNES",0,"","","","","",0],["2026-11-24","MARTES",0,"","","","","",0],["2026-11-25","MIÉRCOLES",0,"","","","","",0],["2026-11-26","JUEVES",0,"","","","","",0],["2026-11-27","VIERNES",0,"","","","","",0],["2026-11-28","SÁBADO",0,"","","","","",0],["2026-11-29","DOMINGO",0,"","","","","",0],["2026-11-30","LUNES",0,"","","","","",0]],
+      "Diciembre": [["2026-12-01","MARTES",0,"","","","","",0],["2026-12-02","MIÉRCOLES",0,"","","","","",0],["2026-12-03","JUEVES",0,"","","","","",0],["2026-12-04","VIERNES",0,"","","","","",0],["2026-12-05","SÁBADO",0,"","","","","",0],["2026-12-06","DOMINGO",0,"","","","","",0],["2026-12-07","LUNES",0,"","","","","",0],["2026-12-08","MARTES",1,"FIESTA LA INMACULADA","","","","",0],["2026-12-09","MIÉRCOLES",0,"","","","","",0],["2026-12-10","JUEVES",0,"","","","","",0],["2026-12-11","VIERNES",0,"","","","","",0],["2026-12-12","SÁBADO",0,"","","","","",0],["2026-12-13","DOMINGO",0,"","","","","",0],["2026-12-14","LUNES",0,"","","","","",0],["2026-12-15","MARTES",0,"","","","","",0],["2026-12-16","MIÉRCOLES",0,"","","","","",0],["2026-12-17","JUEVES",0,"","","","","",0],["2026-12-18","VIERNES",0,"","","","","",0],["2026-12-19","SÁBADO",0,"","","","","",0],["2026-12-20","DOMINGO",0,"","","","","",0],["2026-12-21","LUNES",0,"","","","","",0],["2026-12-22","MARTES",0,"","","","","",0],["2026-12-23","MIÉRCOLES",0,"","","","","",0],["2026-12-24","JUEVES",0,"","","","","",0],["2026-12-25","VIERNES",1,"NAVIDAD","","","","",0],["2026-12-26","SÁBADO",0,"","","","","",0],["2026-12-27","DOMINGO",0,"","","","","",0],["2026-12-28","LUNES",0,"","","","","",0],["2026-12-29","MARTES",0,"","","","","",0],["2026-12-30","MIÉRCOLES",0,"","","","","",0],["2026-12-31","JUEVES",0,"","","","","",0]]
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y PERSISTENCIA MULTI-AÑO
+    // =========================================================================
+    let appState = null;
+    let activeTab = 'mensual';
+
+    function generateBlankYearMonths(year, includeBasicHolidays = false) {
+      const basicHolidays = {
+        '01-01': 'AÑO NUEVO',
+        '01-06': 'DIA DE REYES',
+        '05-01': 'DIA DEL TRABAJADOR',
+        '08-15': 'ASUNCION',
+        '10-12': 'DIA DE LA HISPANIDAD',
+        '12-08': 'INMACULADA CONCEPCION',
+        '12-25': 'NAVIDAD'
+      };
+      const result = {};
+      MONTHS.forEach((mName, mIdx) => {
+        const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
+        const rows = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(year, mIdx, d);
+          const mm = String(mIdx + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          const iso = `${year}-${mm}-${dd}`;
+          const md = `${mm}-${dd}`;
+          const isHol = includeBasicHolidays && basicHolidays[md];
+          rows.push([
+            iso,
+            WEEKDAYS_ES[dt.getDay()],
+            isHol ? 1 : 0,
+            isHol ? basicHolidays[md] : '',
+            '',
+            '',
+            '',
+            '',
+            0
+          ]);
+        }
+        result[mName] = rows;
+      });
+      return result;
+    }
+
+    function createInitialState() {
+      return {
+        updatedAt: Date.now(),
+        activeYear: 2026,
+        activeMonth: 'Noviembre',
+        dietas: JSON.parse(JSON.stringify(DEFAULT_DIETAS)),
+        blueDayQuotas: JSON.parse(JSON.stringify(DEFAULT_QUOTAS)),
+        years: {
+          2026: {
+            months: JSON.parse(JSON.stringify(EXCEL_2026_RAW)),
+            rates: { laborable: 15, festivo: 18 },
+            carryOverMinutes: 41 * 60,
+            cobradas: {}
+          }
+        }
+      };
+    }
+
+    function loadState() {
+      if (window.__EMBEDDED_STATE__) {
+        appState = window.__EMBEDDED_STATE__;
+        saveState(true);
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.years && Object.keys(parsed.years).length > 0) {
+            appState = parsed;
+            if (!appState.activeMonth || !MONTHS.includes(appState.activeMonth)) {
+              appState.activeMonth = 'Noviembre';
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+      appState = createInitialState();
+      saveState(true);
+    }
+
+    let drivePushTimer = null;
+    function saveState(skipCloud = false) {
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Error guardando en localStorage:', e);
+      }
+      if (!skipCloud && driveConfig && driveConfig.accessToken) {
+        clearTimeout(drivePushTimer);
+        drivePushTimer = setTimeout(() => {
+          pushToGoogleDrive(false);
+        }, 1200);
+      }
+    }
+
+    function getYearData(y = appState.activeYear) {
+      if (!appState.years[y]) {
+        appState.years[y] = {
+          months: generateBlankYearMonths(Number(y), false),
+          rates: { laborable: 15, festivo: 18 },
+          carryOverMinutes: 0,
+          cobradas: {}
+        };
+      }
+      return appState.years[y];
+    }
+
+    // =========================================================================
+    // 3. DETECCIÓN AUTOMÁTICA DEL TEMA DEL SISTEMA
+    // =========================================================================
+    function applySystemTheme() {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const lbl = document.getElementById('systemThemeLabel');
+      if (prefersDark) {
+        document.documentElement.classList.add('dark');
+        if (lbl) lbl.textContent = 'Automático (Oscuro)';
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (lbl) lbl.textContent = 'Automático (Claro)';
+      }
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySystemTheme);
+    }
+
+    // =========================================================================
+    // 4. MENÚ HAMBURGUESA Y NAVEGACIÓN
+    // =========================================================================
+    function openDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (drawer) drawer.classList.remove('-translate-x-full');
+      if (backdrop) backdrop.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (drawer) drawer.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    const TAB_TITLES = {
+      mensual: 'Registro Mensual',
+      extras: 'Bolsa Horas Extras',
+      azules: 'Días Azules',
+      dietas: 'Dietas y Tarifas',
+      anual: 'Resumen Anual',
+      drive: 'Google Drive y Backups'
+    };
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ['mensual', 'extras', 'azules', 'dietas', 'anual', 'drive'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-${t}`);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tabId);
+        if (btnEl) {
+          if (t === tabId) {
+            btnEl.className = 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+          } else {
+            btnEl.className = 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+          }
+        }
+      });
+      const subtitle = document.getElementById('activeSectionSubtitle');
+      if (subtitle) {
+        subtitle.textContent = `${TAB_TITLES[tabId] || ''} · ${appState.activeMonth} ${appState.activeYear}`;
+      }
+      closeDrawer();
+      renderAll();
+    }
+
+    function changeYear(newYear) {
+      appState.activeYear = Number(newYear);
+      saveState();
+      syncQuickPunchDateWithSelection();
+      renderAll();
+      showToast(`Año activo: ${appState.activeYear}`, '📅');
+    }
+
+    function changeMonth(newMonth) {
+      appState.activeMonth = newMonth;
+      saveState();
+      syncQuickPunchDateWithSelection();
+      renderAll();
+    }
+
+    function syncQuickPunchDateWithSelection() {
+      const qp = document.getElementById('quickPunchDate');
+      if (!qp) return;
+      const mIdx = MONTHS.indexOf(appState.activeMonth);
+      const today = new Date();
+      if (today.getFullYear() === Number(appState.activeYear) && today.getMonth() === mIdx) {
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        qp.value = `${today.getFullYear()}-${mm}-${dd}`;
+      } else {
+        const mm = String(mIdx + 1).padStart(2, '0');
+        qp.value = `${appState.activeYear}-${mm}-01`;
+      }
+    }
+
+    function openNewYearModal() {
+      const years = Object.keys(appState.years).map(Number);
+      const maxY = years.length ? Math.max(...years) : 2026;
+      const inp = document.getElementById('newYearNumberInput');
+      if (inp) inp.value = maxY + 1;
+      const modal = document.getElementById('newYearModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeNewYearModal() {
+      const modal = document.getElementById('newYearModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function createNewYear() {
+      const y = Number(document.getElementById('newYearNumberInput').value);
+      if (!y || y < 2000 || y > 2100) {
+        showToast('Introduce un año válido entre 2000 y 2100', '⚠️');
+        return;
+      }
+      if (appState.years[y]) {
+        appState.activeYear = y;
+        saveState();
+        closeNewYearModal();
+        renderAll();
+        showToast(`El año ${y} ya existía; seleccionado.`, 'ℹ️');
+        return;
+      }
+
+      const carryOver = document.getElementById('newYearCarryOverCheck').checked;
+      const withHolidays = document.getElementById('newYearHolidaysCheck').checked;
+
+      let initialCarry = 0;
+      if (carryOver && appState.years[y - 1]) {
+        initialCarry = computeYearEndingBagMinutes(y - 1);
+      }
+
+      appState.years[y] = {
+        months: generateBlankYearMonths(y, withHolidays),
+        rates: { laborable: 15, festivo: 18 },
+        carryOverMinutes: initialCarry,
+        cobradas: {}
+      };
+
+      if (!appState.blueDayQuotas.some(q => Number(q.year) === y)) {
+        appState.blueDayQuotas.push({ year: y, days: 1, fixedUsed: null });
+        appState.blueDayQuotas.sort((a, b) => a.year - b.year);
+      }
+
+      appState.activeYear = y;
+      appState.activeMonth = 'Enero';
+      saveState();
+      closeNewYearModal();
+      syncQuickPunchDateWithSelection();
+      renderAll();
+      showToast(`Año ${y} generado correctamente`, '🎉');
+    }
+
+    // =========================================================================
+    // 5. CÁLCULOS DE HORAS Y FÓRMULAS EXCEL
+    // =========================================================================
+    function timeToMinutes(t) {
+      if (!t || typeof t !== 'string' || !t.includes(':')) return null;
+      const parts = t.trim().split(':');
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minutesToHHMM(mins, forceSign = false) {
+      if (mins === null || mins === undefined || isNaN(mins)) return '';
+      const rounded = Math.round(mins);
+      const sign = rounded < 0 ? '-' : (forceSign && rounded > 0 ? '+' : '');
+      const abs = Math.abs(rounded);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function minutesToTimeInput(mins) {
+      const clamped = ((Math.round(mins) % 1440) + 1440) % 1440;
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function parseSignedHHMM(str) {
+      if (!str) return 0;
+      const clean = str.trim();
+      const neg = clean.startsWith('-');
+      const parts = clean.replace(/^[+-]/, '').split(':');
+      const h = parseInt(parts[0], 10) || 0;
+      const m = parseInt(parts[1], 10) || 0;
+      return (neg ? -1 : 1) * (h * 60 + m);
+    }
+
+    function calcDayMetrics(row) {
+      const [, weekday, fiesta, mi, mo, ti, to, , precio] = row;
+      const isHoliday = Number(fiesta) === 1;
+      const isSaturday = weekday === 'SÁBADO';
+      const isSunday = weekday === 'DOMINGO';
+
+      if (isHoliday) {
+        return {
+          totalMins: 480,
+          extraMins: 0,
+          holidayMins: 0,
+          hasData: true,
+          isHoliday: true,
+          isBlueDay: (mi || '').toUpperCase().includes('AZUL')
+        };
+      }
+
+      const mIn = timeToMinutes(mi);
+      const mOut = timeToMinutes(mo);
+      const tIn = timeToMinutes(ti);
+      const tOut = timeToMinutes(to);
+
+      let totalMins = 0;
+      if (mIn !== null && mOut !== null && tIn !== null && tOut !== null) {
+        totalMins = Math.max(0, mOut - mIn) + Math.max(0, tOut - tIn);
+      } else if (mIn !== null && tOut !== null && mOut === null && tIn === null) {
+        totalMins = Math.max(0, tOut - mIn);
+      } else if (mIn !== null && mOut !== null && tIn === null && tOut === null) {
+        totalMins = Math.max(0, mOut - mIn);
+      } else if (tIn !== null && tOut !== null && mIn === null && mOut === null) {
+        totalMins = Math.max(0, tOut - tIn);
+      }
+
+      const hasData = totalMins > 0;
+      let extraMins = 0;
+      let holidayMins = 0;
+
+      if (hasData) {
+        if (isSaturday || isSunday) {
+          holidayMins = totalMins;
+        } else {
+          extraMins = totalMins - 480;
+        }
+      }
+
+      return {
+        totalMins,
+        extraMins,
+        holidayMins,
+        hasData,
+        isHoliday: false,
+        isBlueDay: false,
+        precio: Number(precio) || 0
+      };
+    }
+
+    function calcMonthSummary(monthName, year = appState.activeYear) {
+      const yData = getYearData(year);
+      const rows = yData.months[monthName] || [];
+      let totalMins = 0;
+      let extraMins = 0;
+      let holidayMins = 0;
+      let dietasTotal = 0;
+      let dietasCount = 0;
+      let theoreticalDays = 0;
+
+      rows.forEach(r => {
+        if (r[1] !== 'SÁBADO' && r[1] !== 'DOMINGO') theoreticalDays++;
+        const m = calcDayMetrics(r);
+        totalMins += m.totalMins;
+        extraMins += m.extraMins;
+        holidayMins += m.holidayMins;
+        const p = Number(r[8]) || 0;
+        if (p > 0) {
+          dietasTotal += p;
+          dietasCount++;
+        }
+      });
+
+      const rateLab = Number(yData.rates.laborable) || 15;
+      const rateFest = Number(yData.rates.festivo) || 18;
+      const grossExtra = (extraMins / 60) * rateLab + (holidayMins / 60) * rateFest;
+      const netTotal = grossExtra - dietasTotal;
+
+      return {
+        totalMins,
+        extraMins,
+        holidayMins,
+        dietasTotal,
+        dietasCount,
+        theoreticalDays,
+        theoreticalMins: theoreticalDays * 480,
+        grossExtra,
+        netTotal
+      };
+    }
+
+    function computeYearEndingBagMinutes(year) {
+      const yData = getYearData(year);
+      let running = Number(yData.carryOverMinutes) || 0;
+      MONTHS.forEach(m => {
+        const s = calcMonthSummary(m, year);
+        const cob = Number(yData.cobradas[m]) || 0;
+        running += (s.extraMins - cob);
+      });
+      return running;
+    }
+
+    function getMonthWeeks(rows) {
+      const weeks = [];
+      let currentWeek = [];
+      rows.forEach((row, idx) => {
+        const wd = row[1];
+        if (wd !== 'SÁBADO' && wd !== 'DOMINGO') {
+          currentWeek.push({ row, idx });
+        }
+        if (wd === 'VIERNES' || idx === rows.length - 1) {
+          if (currentWeek.length > 0) {
+            weeks.push(currentWeek);
+            currentWeek = [];
+          }
+        }
+      });
+      return weeks;
+    }
+
+    // =========================================================================
+    // 6. PLANIFICADOR SEMANAL 40H (CÁLCULO DE MARCAJES PARA CUMPLIR OBJETIVO)
+    // =========================================================================
+    function renderWeeklyPlanner() {
+      const yData = getYearData();
+      const rows = yData.months[appState.activeMonth] || [];
+      const weeks = getMonthWeeks(rows);
+      const weekSel = document.getElementById('plannerWeekSelect');
+      const summaryBox = document.getElementById('plannerSummaryBox');
+      const daysBody = document.getElementById('plannerDaysBody');
+      const lunchBreak = Number(document.getElementById('plannerLunchBreakSelect')?.value || 45);
+
+      if (!weekSel || !summaryBox || !daysBody) return;
+
+      const prevSelected = weekSel.value;
+      weekSel.innerHTML = weeks.map((w, i) => {
+        const d1 = w[0].row[0].slice(8, 10);
+        const d2 = w[w.length - 1].row[0].slice(8, 10);
+        return `<option value="${i}">Semana ${String(i + 1).padStart(2, '0')} (${d1}–${d2})</option>`;
+      }).join('');
+
+      if (prevSelected !== '' && Number(prevSelected) < weeks.length) {
+        weekSel.value = prevSelected;
+      } else {
+        let autoIdx = 0;
+        for (let i = 0; i < weeks.length; i++) {
+          const hasIncomplete = weeks[i].some(item => {
+            const m = calcDayMetrics(item.row);
+            return !m.hasData;
+          });
+          if (hasIncomplete) {
+            autoIdx = i;
+            break;
+          }
+          autoIdx = i;
+        }
+        weekSel.value = String(autoIdx);
+      }
+
+      const wIdx = Number(weekSel.value) || 0;
+      const week = weeks[wIdx] || [];
+      const targetWeekMins = week.length * 480;
+
+      let completedMins = 0;
+      let pendingItems = [];
+      let inProgressItem = null;
+
+      week.forEach(item => {
+        const m = calcDayMetrics(item.row);
+        const [, , fiesta, mi, mo, ti, to] = item.row;
+        const isPartialPunch = Number(fiesta) !== 1 && !m.hasData && (timeToMinutes(mi) !== null || timeToMinutes(ti) !== null);
+
+        if (m.hasData) {
+          completedMins += m.totalMins;
+        } else if (isPartialPunch && !inProgressItem) {
+          inProgressItem = item;
+        } else {
+          pendingItems.push(item);
+        }
+      });
+
+      const remainingTargetMins = targetWeekMins - completedMins;
+      const totalRemainingDays = pendingItems.length + (inProgressItem ? 1 : 0);
+      const suggestedPerDayMins = totalRemainingDays > 0 ? Math.max(0, Math.round(remainingTargetMins / totalRemainingDays)) : 0;
+
+      if (totalRemainingDays === 0) {
+        const diff = completedMins - targetWeekMins;
+        const ok = diff >= 0;
+        summaryBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Semana completada (${week.length} días)</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'}">
+              ${ok ? 'Objetivo cumplido' : 'Faltan ' + minutesToHHMM(Math.abs(diff))}
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between pt-1">
+            <span class="text-xs text-slate-500">Total acumulado:</span>
+            <span class="text-base font-extrabold tabular-nums ${ok ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(completedMins)} / ${minutesToHHMM(targetWeekMins)}</span>
+          </div>
+        `;
+      } else {
+        summaryBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600 dark:text-slate-300 font-medium">Llevas acumulado:</span>
+            <span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${minutesToHHMM(completedMins)} <span class="text-slate-400 font-normal">/ ${minutesToHHMM(targetWeekMins)}</span></span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600 dark:text-slate-300 font-medium">Faltan (${totalRemainingDays} ${totalRemainingDays === 1 ? 'día' : 'días'}):</span>
+            <span class="font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">${remainingTargetMins > 0 ? minutesToHHMM(remainingTargetMins) : '0:00 (¡Cubierto!)'}</span>
+          </div>
+          <div class="pt-1.5 border-t border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between text-xs">
+            <span class="font-semibold text-indigo-800 dark:text-indigo-200">Media necesaria/día:</span>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-extrabold tabular-nums">${minutesToHHMM(suggestedPerDayMins)} / día</span>
+          </div>
+        `;
+      }
+
+      daysBody.innerHTML = week.map(item => {
+        const [iso, wd, fiesta, mi, mo, ti, to] = item.row;
+        const m = calcDayMetrics(item.row);
+        const dayShort = `${wd.slice(0, 3)} ${iso.slice(8, 10)}`;
+
+        if (m.hasData) {
+          return `
+            <tr class="text-slate-600 dark:text-slate-300">
+              <td class="py-1.5 font-semibold">${dayShort}</td>
+              <td class="py-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 text-[10px] font-bold">Hecho</span></td>
+              <td class="py-1.5 text-right font-bold tabular-nums">${minutesToHHMM(m.totalMins)}</td>
+              <td class="py-1.5 text-right text-slate-400 font-mono">${to || '—'}</td>
+            </tr>
+          `;
+        }
+
+        if (inProgressItem && inProgressItem.idx === item.idx) {
+          const mIn = timeToMinutes(mi);
+          const mOut = timeToMinutes(mo);
+          const tIn = timeToMinutes(ti);
+          let suggestedExit = '—';
+
+          if (mIn !== null && mOut !== null && tIn !== null) {
+            const morningDone = Math.max(0, mOut - mIn);
+            const neededAfternoon = Math.max(0, suggestedPerDayMins - morningDone);
+            suggestedExit = minutesToTimeInput(tIn + neededAfternoon);
+          } else if (mIn !== null && mOut !== null && tIn === null) {
+            const morningDone = Math.max(0, mOut - mIn);
+            const neededAfternoon = Math.max(0, suggestedPerDayMins - morningDone);
+            const estReturn = mOut + lunchBreak;
+            suggestedExit = `${minutesToTimeInput(estReturn)} → ${minutesToTimeInput(estReturn + neededAfternoon)}`;
+          } else if (mIn !== null && mOut === null) {
+            suggestedExit = minutesToTimeInput(mIn + suggestedPerDayMins + lunchBreak);
+          }
+
+          return `
+            <tr class="bg-amber-50/70 dark:bg-amber-950/30 font-semibold">
+              <td class="py-1.5 text-amber-800 dark:text-amber-300">${dayShort}</td>
+              <td class="py-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-[10px] font-bold">En curso</span></td>
+              <td class="py-1.5 text-right tabular-nums text-amber-700 dark:text-amber-300">Obj ${minutesToHHMM(suggestedPerDayMins)}</td>
+              <td class="py-1.5 text-right font-extrabold tabular-nums text-indigo-700 dark:text-indigo-300">${suggestedExit}</td>
+            </tr>
+          `;
+        }
+
+        const estEntry = 9 * 60 + 30;
+        const estExit = minutesToTimeInput(estEntry + suggestedPerDayMins + lunchBreak);
+        return `
+          <tr class="text-slate-500 dark:text-slate-400">
+            <td class="py-1.5 font-medium">${dayShort}</td>
+            <td class="py-1.5 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">Pend.</span></td>
+            <td class="py-1.5 text-right tabular-nums font-semibold text-indigo-600 dark:text-indigo-400">${minutesToHHMM(suggestedPerDayMins)}</td>
+            <td class="py-1.5 text-right tabular-nums">09:30–${estExit}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. RENDERIZADO DE TODAS LAS VISTAS
+    // =========================================================================
+    function renderSelectors() {
+      const yearSel = document.getElementById('yearSelect');
+      if (yearSel) {
+        const years = Object.keys(appState.years).map(Number).sort((a, b) => a - b);
+        yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === Number(appState.activeYear) ? 'selected' : ''}>${y}</option>`).join('');
+      }
+
+      const monthSel = document.getElementById('monthSelect');
+      if (monthSel) {
+        monthSel.innerHTML = MONTHS.map(m => `<option value="${m}" ${m === appState.activeMonth ? 'selected' : ''}>${m}</option>`).join('');
+      }
+
+      document.querySelectorAll('.drawer-year-badge').forEach(el => {
+        el.textContent = appState.activeYear;
+      });
+      const subtitle = document.getElementById('activeSectionSubtitle');
+      if (subtitle) {
+        subtitle.textContent = `${TAB_TITLES[activeTab] || ''} · ${appState.activeMonth} ${appState.activeYear}`;
+      }
+    }
+
+    function renderMonthlyView() {
+      const y = appState.activeYear;
+      const mName = appState.activeMonth;
+      const yData = getYearData(y);
+      const rows = yData.months[mName] || [];
+      const summary = calcMonthSummary(mName, y);
+
+      document.getElementById('monthTableTitle').textContent = `MARCAJES ${mName.toUpperCase()} ${y}`;
+      document.getElementById('kpiTotalHours').textContent = minutesToHHMM(summary.totalMins);
+      document.getElementById('kpiTargetHours').textContent = `Objetivo: ${minutesToHHMM(summary.theoreticalMins)} (${summary.theoreticalDays}d)`;
+
+      const extraEl = document.getElementById('kpiExtraHours');
+      extraEl.textContent = minutesToHHMM(summary.extraMins, true);
+      extraEl.className = `text-xl font-extrabold tabular-nums mt-1 ${summary.extraMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+      document.getElementById('kpiHolidayHours').textContent = minutesToHHMM(summary.holidayMins);
+      document.getElementById('kpiHolidayRateText').textContent = `Tarifa: ${yData.rates.festivo} €/h`;
+      document.getElementById('kpiNormalRateText').textContent = `Laborable: ${yData.rates.laborable} €/h`;
+      document.getElementById('kpiGrossExtra').textContent = `${summary.grossExtra.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('kpiDietasTotal').textContent = `${summary.dietasTotal.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('kpiDietasCount').textContent = `${summary.dietasCount} días con dieta`;
+      document.getElementById('kpiNetTotal').textContent = `${summary.netTotal.toFixed(2).replace('.', ',')} €`;
+
+      document.getElementById('rateLaborableInput').value = yData.rates.laborable;
+      document.getElementById('rateFestivoInput').value = yData.rates.festivo;
+
+      const labEur = (summary.extraMins / 60) * yData.rates.laborable;
+      const festEur = (summary.holidayMins / 60) * yData.rates.festivo;
+      document.getElementById('liquidationBreakdown').innerHTML = `
+        <div class="flex justify-between"><span>Horas Extras (${minutesToHHMM(summary.extraMins, true)}):</span><span class="font-bold tabular-nums">${labEur.toFixed(2)} €</span></div>
+        <div class="flex justify-between"><span>Horas Festivas (${minutesToHHMM(summary.holidayMins)}):</span><span class="font-bold tabular-nums">${festEur.toFixed(2)} €</span></div>
+        <div class="flex justify-between text-amber-600 dark:text-amber-400"><span>Descuento Dietas:</span><span class="font-bold tabular-nums">-${summary.dietasTotal.toFixed(2)} €</span></div>
+        <div class="flex justify-between text-sm font-extrabold pt-1.5 border-t border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">
+          <span>TOTAL NETO:</span><span class="tabular-nums">${summary.netTotal.toFixed(2)} €</span>
+        </div>
+      `;
+
+      const tbody = document.getElementById('marcajesTableBody');
+      const dietaOptions = appState.dietas.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const [isoDate, weekday, fiesta, mi, mo, ti, to, comida, precio] = r;
+        const isWeekend = weekday === 'SÁBADO' || weekday === 'DOMINGO';
+        const isHoliday = Number(fiesta) === 1;
+        const isBlue = isHoliday && (mi || '').toUpperCase().includes('AZUL');
+        const metrics = calcDayMetrics(r);
+
+        let rowBg = '';
+        if (isBlue) rowBg = 'bg-sky-50/90 dark:bg-sky-950/40';
+        else if (isHoliday) rowBg = 'bg-rose-50/80 dark:bg-rose-950/30';
+        else if (isWeekend) rowBg = 'bg-slate-100/70 dark:bg-slate-800/40 text-slate-400';
+
+        const dateShort = isoDate.split('-').reverse().join('/');
+        const extraBadge = metrics.hasData && !isHoliday && !isWeekend
+          ? `<span class="font-bold tabular-nums ${metrics.extraMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${minutesToHHMM(metrics.extraMins, true)}</span>`
+          : (metrics.holidayMins > 0 ? `<span class="font-bold text-indigo-600">+${minutesToHHMM(metrics.holidayMins)}</span>` : '<span class="text-slate-300 dark:text-slate-700">—</span>');
+
+        return `
+          <tr class="${rowBg} hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition-colors">
+            <td class="py-1.5 px-2.5 font-mono text-[11px] whitespace-nowrap font-medium">${dateShort}</td>
+            <td class="py-1.5 px-2 font-semibold text-[11px] whitespace-nowrap">${weekday}</td>
+            <td class="py-1.5 px-2 text-center">
+              <button type="button" onclick="toggleFiesta(${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${isHoliday ? (isBlue ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 hover:bg-slate-300'}">
+                ${isHoliday ? 'Sí' : 'No'}
+              </button>
+            </td>
+            <td class="py-1.5 px-2">
+              ${isHoliday
+                ? `<input type="text" value="${mi || 'FIESTA'}" onchange="updateCell(${idx}, 3, this.value)" class="w-32 bg-white/80 dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">`
+                : `<input type="time" value="${mi || ''}" onchange="updateCell(${idx}, 3, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`
+              }
+            </td>
+            <td class="py-1.5 px-2">
+              ${isHoliday ? '' : `<input type="time" value="${mo || ''}" onchange="updateCell(${idx}, 4, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+            </td>
+            <td class="py-1.5 px-2">
+              ${isHoliday ? '' : `<input type="time" value="${ti || ''}" onchange="updateCell(${idx}, 5, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+            </td>
+            <td class="py-1.5 px-2">
+              ${isHoliday ? '' : `<input type="time" value="${to || ''}" onchange="updateCell(${idx}, 6, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+            </td>
+            <td class="py-1.5 px-2 text-right font-bold tabular-nums whitespace-nowrap">
+              ${metrics.hasData ? minutesToHHMM(metrics.totalMins) : '<span class="text-slate-300 dark:text-slate-700">—</span>'}
+            </td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap">${extraBadge}</td>
+            <td class="py-1.5 px-2">
+              ${isHoliday ? '' : `
+                <select onchange="updateDieta(${idx}, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] max-w-[125px]">
+                  <option value="">— Sin dieta —</option>
+                  ${dietaOptions.replace(`value="${comida}"`, `value="${comida}" selected`)}
+                </select>
+              `}
+            </td>
+            <td class="py-1.5 px-2.5 text-right">
+              ${isHoliday ? '' : `
+                <input type="number" step="0.01" value="${precio || ''}" placeholder="0.00" onchange="updateCell(${idx}, 8, parseFloat(this.value)||0)"
+                  class="w-16 text-right bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Cuadro Semanal
+      const weeks = getMonthWeeks(rows);
+      const weeklyContainer = document.getElementById('weeklySummaryContainer');
+      weeklyContainer.innerHTML = weeks.map((w, i) => {
+        let wMins = 0;
+        let workedDays = 0;
+        w.forEach(item => {
+          const m = calcDayMetrics(item.row);
+          if (m.hasData) {
+            wMins += m.totalMins;
+            workedDays++;
+          }
+        });
+        const targetMins = w.length * 480;
+        const diff = wMins - targetMins;
+        const isOk = workedDays === w.length && diff >= 0;
+        const pct = Math.min(100, Math.round((wMins / Math.max(1, targetMins)) * 100));
+
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">SEMANA 0${i + 1} <span class="font-normal text-slate-400">(${workedDays}/${w.length}d)</span></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${workedDays === 0 ? 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : (isOk ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300')}">
+                ${workedDays === 0 ? 'Pendiente' : (isOk ? 'Ok' : minutesToHHMM(diff, true))}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-xs tabular-nums">
+              <span class="text-slate-500">Acumulado: <strong class="text-slate-800 dark:text-slate-200">${minutesToHHMM(wMins)}</strong> / ${minutesToHHMM(targetMins)}</span>
+              <span class="font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-slate-500'}">${minutesToHHMM(diff, true)}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full ${isOk ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderWeeklyPlanner();
+    }
+
+    function renderExtrasView() {
+      const y = appState.activeYear;
+      const yData = getYearData(y);
+      const tbody = document.getElementById('extrasTableBody');
+      const carryOver = Number(yData.carryOverMinutes) || 0;
+
+      document.getElementById('carryOverLabel').textContent = `Bolsa Anterior Arrastrada (${y - 1})`;
+      document.getElementById('extrasRealizadasLabel').textContent = `Realizadas ${y}`;
+      document.getElementById('extrasTableTitle').textContent = `Control Anual de Bolsa de Horas Extras (${y})`;
+      document.getElementById('carryOverHoursInput').value = minutesToHHMM(carryOver);
+
+      let runningBag = carryOver;
+      let totalRealizadas = 0;
+      let totalCobradas = 0;
+
+      tbody.innerHTML = MONTHS.map(m => {
+        const s = calcMonthSummary(m, y);
+        const cobMins = Number(yData.cobradas[m]) || 0;
+        const netMonth = s.extraMins - cobMins;
+        runningBag += netMonth;
+        totalRealizadas += s.extraMins;
+        totalCobradas += cobMins;
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-2.5 px-4 font-bold">${m}</td>
+            <td class="py-2.5 px-4 text-right font-semibold tabular-nums ${s.extraMins >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(s.extraMins, true)}</td>
+            <td class="py-2.5 px-4 text-right">
+              <input type="text" value="${cobMins ? minutesToHHMM(cobMins) : ''}" placeholder="0:00" onchange="updateCobrada('${m}', this.value)"
+                class="w-20 text-right bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs tabular-nums">
+            </td>
+            <td class="py-2.5 px-4 text-right tabular-nums text-slate-500">${minutesToHHMM(netMonth, true)}</td>
+            <td class="py-2.5 px-4 text-right font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">${minutesToHHMM(runningBag)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('totalExtrasRealizadas').textContent = minutesToHHMM(totalRealizadas, true);
+      document.getElementById('totalExtrasCobradas').textContent = minutesToHHMM(totalCobradas);
+      document.getElementById('totalBolsaAcumulada').textContent = minutesToHHMM(runningBag);
+    }
+
+    function renderDiasAzulesView() {
+      const dynamicByYear = {};
+      Object.keys(appState.years).forEach(yStr => {
+        const yNum = Number(yStr);
+        dynamicByYear[yNum] = [];
+        MONTHS.forEach(m => {
+          (appState.years[yNum].months[m] || []).forEach(r => {
+            if (Number(r[2]) === 1 && (r[3] || '').toUpperCase().includes('AZUL')) {
+              dynamicByYear[yNum].push(r[0]);
+            }
+          });
+        });
+      });
+
+      const allByYear = { ...HISTORICAL_BLUE_DAYS, ...dynamicByYear };
+
+      let totalAvail = 0;
+      const quotaBody = document.getElementById('diasAzulesQuotaBody');
+      quotaBody.innerHTML = appState.blueDayQuotas.map(q => {
+        const usedCount = q.fixedUsed !== null ? q.fixedUsed : (allByYear[q.year] ? allByYear[q.year].length : 0);
+        const balance = q.days - usedCount;
+        totalAvail += balance;
+        return `
+          <tr>
+            <td class="py-2 px-3 font-bold">${q.year}</td>
+            <td class="py-2 px-3 text-center">
+              <input type="number" value="${q.days}" onchange="updateQuotaDays(${q.year}, parseInt(this.value)||0)" class="w-12 text-center bg-slate-100 dark:bg-slate-800 rounded py-0.5 font-bold">
+            </td>
+            <td class="py-2 px-3 text-center font-semibold">${usedCount}</td>
+            <td class="py-2 px-3 text-right font-extrabold ${balance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${balance}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('diasAzulesDisponibles').textContent = totalAvail;
+
+      const listContainer = document.getElementById('diasAzulesListContainer');
+      const displayYears = Object.keys(allByYear).map(Number).sort((a, b) => a - b);
+      listContainer.innerHTML = displayYears.map(yr => {
+        const dates = allByYear[yr] || [];
+        return `
+          <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-extrabold text-sky-700 dark:text-sky-300 text-xs">Año ${yr}</span>
+              <span class="text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full">${dates.length} días</span>
+            </div>
+            <ul class="space-y-1 text-xs">
+              ${dates.length === 0 ? '<li class="text-slate-400 italic">Ninguno registrado</li>' : dates.map(d => `<li class="font-mono text-slate-700 dark:text-slate-300">📅 ${d.split('-').reverse().join('/')}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDietasView() {
+      const tbody = document.getElementById('dietasCatalogBody');
+      tbody.innerHTML = appState.dietas.map((d, idx) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2 px-4 font-semibold">${d.name}</td>
+          <td class="py-2 px-4 text-right">
+            <input type="number" step="0.01" value="${d.price}" onchange="updateCatalogDietaPrice(${idx}, parseFloat(this.value)||0)"
+              class="w-24 text-right bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 font-bold tabular-nums">
+          </td>
+          <td class="py-2 px-4 text-right">
+            <button type="button" onclick="deleteDieta(${idx})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold cursor-pointer">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAnualView() {
+      const y = appState.activeYear;
+      const tbody = document.getElementById('anualTableBody');
+      document.getElementById('anualTableTitle').textContent = `📊 Resumen Global Horas Año ${y}`;
+
+      let sumDays = 0, sumTheo = 0, sumReal = 0, sumDietas = 0, sumNet = 0;
+
+      tbody.innerHTML = MONTHS.map(m => {
+        const s = calcMonthSummary(m, y);
+        const diff = s.totalMins - s.theoreticalMins;
+        sumDays += s.theoreticalDays;
+        sumTheo += s.theoreticalMins;
+        sumReal += s.totalMins;
+        sumDietas += s.dietasTotal;
+        sumNet += s.netTotal;
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer" onclick="appState.activeMonth='${m}'; saveState(); switchTab('mensual');">
+            <td class="py-2.5 px-4 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">${m}</td>
+            <td class="py-2.5 px-3 text-center">${s.theoreticalDays}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums">${minutesToHHMM(s.theoreticalMins)}</td>
+            <td class="py-2.5 px-3 text-right font-bold tabular-nums">${minutesToHHMM(s.totalMins)}</td>
+            <td class="py-2.5 px-3 text-right font-bold tabular-nums ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(diff, true)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-amber-600">${s.dietasTotal.toFixed(2)} €</td>
+            <td class="py-2.5 px-4 text-right font-extrabold tabular-nums">${s.netTotal.toFixed(2)} €</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="bg-slate-100 dark:bg-slate-800 font-extrabold border-t-2 border-slate-300 dark:border-slate-700">
+          <td class="py-3 px-4">TOTAL ANUAL ${y}</td>
+          <td class="py-3 px-3 text-center">${sumDays}</td>
+          <td class="py-3 px-3 text-right tabular-nums">${minutesToHHMM(sumTheo)}</td>
+          <td class="py-3 px-3 text-right tabular-nums">${minutesToHHMM(sumReal)}</td>
+          <td class="py-3 px-3 text-right tabular-nums ${sumReal - sumTheo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(sumReal - sumTheo, true)}</td>
+          <td class="py-3 px-3 text-right tabular-nums text-amber-600">${sumDietas.toFixed(2)} €</td>
+          <td class="py-3 px-4 text-right tabular-nums text-indigo-600 dark:text-indigo-400">${sumNet.toFixed(2)} €</td>
+        </tr>
+      `;
+
+      document.getElementById('anualTotalsBadge').textContent = `Total ${y}: ${minutesToHHMM(sumReal)} / ${minutesToHHMM(sumTheo)}`;
+    }
+
+    function renderAll() {
+      renderSelectors();
+      if (activeTab === 'mensual') renderMonthlyView();
+      if (activeTab === 'extras') renderExtrasView();
+      if (activeTab === 'azules') renderDiasAzulesView();
+      if (activeTab === 'dietas') renderDietasView();
+      if (activeTab === 'anual') renderAnualView();
+      if (activeTab === 'drive') {
+        const inp = document.getElementById('googleClientIdInput');
+        if (inp && driveConfig.clientId) inp.value = driveConfig.clientId;
+      }
+    }
+
+    // =========================================================================
+    // 8. ACCIONES DE USUARIO Y FICHAJE RÁPIDO
+    // =========================================================================
+    function updateCell(rowIdx, colIdx, value) {
+      const yData = getYearData();
+      yData.months[appState.activeMonth][rowIdx][colIdx] = value;
+      saveState();
+      renderMonthlyView();
+      showToast('Marcaje actualizado');
+    }
+
+    function toggleFiesta(rowIdx) {
+      const yData = getYearData();
+      const row = yData.months[appState.activeMonth][rowIdx];
+      const next = Number(row[2]) === 1 ? 0 : 1;
+      row[2] = next;
+      if (next === 1) {
+        if (!row[3] || row[3].includes(':')) row[3] = 'FIESTA';
+        row[4] = ''; row[5] = ''; row[6] = ''; row[7] = ''; row[8] = 0;
+      } else {
+        row[3] = '';
+      }
+      saveState();
+      renderMonthlyView();
+      showToast(next === 1 ? 'Marcado como festivo (8:00h)' : 'Festivo desmarcado');
+    }
+
+    function updateDieta(rowIdx, dietaName) {
+      const yData = getYearData();
+      const row = yData.months[appState.activeMonth][rowIdx];
+      row[7] = dietaName;
+      const found = appState.dietas.find(d => d.name === dietaName);
+      row[8] = found ? Number(found.price) : 0;
+      saveState();
+      renderMonthlyView();
+      showToast(dietaName ? `Dieta: ${dietaName} (${row[8]} €)` : 'Dieta eliminada');
+    }
+
+    function updateRates() {
+      const yData = getYearData();
+      yData.rates.laborable = parseFloat(document.getElementById('rateLaborableInput').value) || 0;
+      yData.rates.festivo = parseFloat(document.getElementById('rateFestivoInput').value) || 0;
+      saveState();
+      renderMonthlyView();
+      showToast('Tarifas actualizadas');
+    }
+
+    function updateCarryOver(val) {
+      const yData = getYearData();
+      yData.carryOverMinutes = parseSignedHHMM(val);
+      saveState();
+      renderExtrasView();
+      showToast('Bolsa anterior actualizada');
+    }
+
+    function updateCobrada(month, val) {
+      const yData = getYearData();
+      yData.cobradas[month] = parseSignedHHMM(val);
+      saveState();
+      renderExtrasView();
+      showToast(`Horas cobradas en ${month} guardadas`);
+    }
+
+    function updateQuotaDays(year, days) {
+      const item = appState.blueDayQuotas.find(q => q.year === year);
+      if (item) item.days = days;
+      saveState();
+      renderDiasAzulesView();
+      showToast('Cupo actualizado');
+    }
+
+    function addBlueDayQuota() {
+      const y = parseInt(document.getElementById('newQuotaYearInput').value, 10);
+      const d = parseInt(document.getElementById('newQuotaDaysInput').value, 10);
+      if (!y || isNaN(d)) {
+        showToast('Introduce año y número de días', '⚠️');
+        return;
+      }
+      const existing = appState.blueDayQuotas.find(q => q.year === y);
+      if (existing) existing.days = d;
+      else appState.blueDayQuotas.push({ year: y, days: d, fixedUsed: null });
+      appState.blueDayQuotas.sort((a, b) => a.year - b.year);
+      saveState();
+      renderDiasAzulesView();
+      showToast(`Cupo ${y} añadido`);
+    }
+
+    function updateCatalogDietaPrice(idx, price) {
+      appState.dietas[idx].price = price;
+      saveState();
+      showToast('Precio de dieta actualizado');
+    }
+
+    function addNewDieta() {
+      const name = document.getElementById('newDietaName').value.trim();
+      const price = parseFloat(document.getElementById('newDietaPrice').value) || 0;
+      if (!name) return;
+      appState.dietas.push({ name, price });
+      document.getElementById('newDietaName').value = '';
+      document.getElementById('newDietaPrice').value = '';
+      saveState();
+      renderDietasView();
+      showToast(`Dieta "${name}" añadida`);
+    }
+
+    function deleteDieta(idx) {
+      appState.dietas.splice(idx, 1);
+      saveState();
+      renderDietasView();
+      showToast('Dieta eliminada');
+    }
+
+    function quickPunch(slot) {
+      const dateStr = document.getElementById('quickPunchDate').value;
+      if (!dateStr) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const colMap = { mi: 3, mo: 4, ti: 5, to: 6 };
+      const labelMap = { mi: 'Entrada Mañana', mo: 'Salida Mañana', ti: 'Entrada Tarde', to: 'Salida Tarde' };
+
+      const targetYear = Number(dateStr.split('-')[0]);
+      const yData = getYearData(targetYear);
+
+      let found = false;
+      MONTHS.forEach(m => {
+        (yData.months[m] || []).forEach(r => {
+          if (r[0] === dateStr) {
+            r[2] = 0;
+            r[colMap[slot]] = hhmm;
+            appState.activeYear = targetYear;
+            appState.activeMonth = m;
+            found = true;
+          }
+        });
+      });
+
+      if (found) {
+        saveState();
+        renderAll();
+        showToast(`${labelMap[slot]} fichada a las ${hhmm}`, '⏱️');
+      } else {
+        showToast('Fecha no encontrada en el calendario', '⚠️');
+      }
+    }
+
+    function downloadSelfContainedApp() {
+      const docClone = document.documentElement.cloneNode(true);
+      const oldInject = docClone.querySelector('#embedded-state-script');
+      if (oldInject) oldInject.remove();
+
+      const stateScript = document.createElement('script');
+      stateScript.id = 'embedded-state-script';
+      stateScript.textContent = `window.__EMBEDDED_STATE__ = ${JSON.stringify(appState)};`;
+      const head = docClone.querySelector('head');
+      head.insertBefore(stateScript, head.firstChild);
+
+      const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `index.html`;
+      a.click();
+      showToast('App descargada (index.html) lista para GitHub Pages', '⬇️');
+    }
+
+    function exportToCSV() {
+      const y = appState.activeYear;
+      const yData = getYearData(y);
+      const lines = ['Mes;Fecha;Dia;Fiesta;Entrada Manana;Salida Manana;Entrada Tarde;Salida Tarde;Total Horas;Horas Extras;Comida;Precio'];
+      MONTHS.forEach(m => {
+        (yData.months[m] || []).forEach(r => {
+          const metrics = calcDayMetrics(r);
+          lines.push([
+            m, r[0], r[1], r[2] ? 'Si' : 'No', r[3], r[4], r[5], r[6],
+            minutesToHHMM(metrics.totalMins),
+            minutesToHHMM(metrics.extraMins, true),
+            r[7], String(r[8]).replace('.', ',')
+          ].join(';'));
+        });
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Marcajes_${y}_Export.csv`;
+      a.click();
+      showToast(`CSV de ${y} descargado`, '📄');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_Marcajes_MultiAnual.json`;
+      a.click();
+      showToast('Copia JSON descargada', '💾');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.years) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            showToast('Copia de seguridad restaurada', '✅');
+          } else {
+            showToast('Formato JSON no válido', '⚠️');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo', '❌');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openConfirmResetModal() {
+      const modal = document.getElementById('confirmResetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmResetModal() {
+      const modal = document.getElementById('confirmResetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      window.__EMBEDDED_STATE__ = null;
+      appState = createInitialState();
+      saveState();
+      closeConfirmResetModal();
+      syncQuickPunchDateWithSelection();
+      renderAll();
+      showToast('Datos originales del Excel 2026 restaurados', '↺');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('liveClock');
+      const dateEl = document.getElementById('liveDateStr');
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }
+
+    // =========================================================================
+    // 9. SINCRONIZACIÓN AUTOMÁTICA CON GOOGLE DRIVE
+    // =========================================================================
+    let driveConfig = {
+      clientId: '',
+      accessToken: '',
+      fileId: '',
+      lastSync: ''
+    };
+    let googleTokenClient = null;
+
+    function loadDriveConfig() {
+      try {
+        const raw = localStorage.getItem(DRIVE_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          driveConfig = { ...driveConfig, ...parsed, accessToken: '' };
+        }
+      } catch (e) {}
+    }
+
+    function saveDriveConfig() {
+      try {
+        localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify({
+          clientId: driveConfig.clientId,
+          fileId: driveConfig.fileId,
+          lastSync: driveConfig.lastSync
+        }));
+      } catch (e) {}
+    }
+
+    function updateDriveStatusUI(status) {
+      const dot = document.getElementById('driveStatusDot');
+      const drawerDot = document.getElementById('drawerDriveDot');
+      const badge = document.getElementById('driveBadgeText');
+      const bannerTitle = document.getElementById('driveBannerTitle');
+      const bannerDesc = document.getElementById('driveBannerDesc');
+      const lastSyncEl = document.getElementById('driveLastSyncTime');
+      const btnPull = document.getElementById('btnForcePullDrive');
+      const btnPush = document.getElementById('btnForcePushDrive');
+      const btnDisc = document.getElementById('btnDisconnectDrive');
+
+      if (!dot) return;
+
+      if (status === 'connected') {
+        dot.className = 'block w-2.5 h-2.5 rounded-full bg-emerald-500';
+        if (drawerDot) drawerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (badge) {
+          badge.textContent = 'Drive Activo';
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        }
+        if (bannerTitle) bannerTitle.textContent = 'Conectado a Google Drive';
+        if (bannerDesc) bannerDesc.textContent = 'Cada cambio se sincroniza automáticamente en tu nube.';
+        if (btnPull) btnPull.classList.remove('hidden');
+        if (btnPush) btnPush.classList.remove('hidden');
+        if (btnDisc) btnDisc.classList.remove('hidden');
+      } else if (status === 'syncing') {
+        dot.className = 'block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        if (drawerDot) drawerDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (badge) badge.textContent = 'Sincronizando...';
+      } else if (status === 'configured') {
+        dot.className = 'block w-2.5 h-2.5 rounded-full bg-sky-500';
+        if (drawerDot) drawerDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        if (badge) badge.textContent = 'Reconectar Drive';
+        if (bannerTitle) bannerTitle.textContent = 'Client ID configurado (Sesión pendiente)';
+        if (bannerDesc) bannerDesc.textContent = 'Pulsa "Conectar y Sincronizar ahora" para autorizar esta sesión.';
+        if (btnDisc) btnDisc.classList.remove('hidden');
+      } else {
+        dot.className = 'block w-2.5 h-2.5 rounded-full bg-slate-400';
+        if (drawerDot) drawerDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (badge) badge.textContent = 'Local';
+        if (bannerTitle) bannerTitle.textContent = 'Modo Local (Sin vincular a Google Drive)';
+        if (bannerDesc) bannerDesc.textContent = 'Tus datos se guardan localmente en este navegador.';
+        if (btnPull) btnPull.classList.add('hidden');
+        if (btnPush) btnPush.classList.add('hidden');
+        if (btnDisc) btnDisc.classList.add('hidden');
+      }
+
+      if (lastSyncEl && driveConfig.lastSync) {
+        lastSyncEl.textContent = driveConfig.lastSync;
+      }
+    }
+
+    function ensureGoogleGsiScript() {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          resolve();
+          return;
+        }
+        const existing = document.getElementById('google-gsi-script');
+        if (existing) {
+          existing.addEventListener('load', () => resolve());
+          existing.addEventListener('error', () => reject(new Error('No se pudo cargar Google Identity Services')));
+          return;
+        }
+        const script = document.createElement('script');
+        script.id = 'google-gsi-script';
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Entorno sin acceso a Google Identity Services'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function saveAndConnectDrive() {
+      const input = document.getElementById('googleClientIdInput');
+      const cid = (input ? input.value : '').trim();
+      if (!cid) {
+        showToast('Introduce tu Google OAuth Client ID primero', '⚠️');
+        return;
+      }
+      driveConfig.clientId = cid;
+      saveDriveConfig();
+      updateDriveStatusUI('configured');
+
+      try {
+        await ensureGoogleGsiScript();
+        initGoogleTokenClient(true);
+      } catch (err) {
+        showToast('En vista previa local Google OAuth está bloqueado; funcionará al subirlo a GitHub Pages.', 'ℹ️');
+      }
+    }
+
+    function initGoogleTokenClient(requestImmediately = false) {
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return;
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: driveConfig.clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            driveConfig.accessToken = tokenResponse.access_token;
+            updateDriveStatusUI('connected');
+            await syncWithGoogleDriveOnConnect();
+          }
+        }
+      });
+      if (requestImmediately) {
+        googleTokenClient.requestAccessToken({ prompt: '' });
+      }
+    }
+
+    async function findDriveSyncFile() {
+      if (driveConfig.fileId) return driveConfig.fileId;
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${driveConfig.accessToken}` }
+      });
+      if (!res.ok) throw new Error('Error buscando archivo en Drive');
+      const data = await res.json();
+      if (data.files && data.files.length > 0) {
+        driveConfig.fileId = data.files[0].id;
+        saveDriveConfig();
+        return driveConfig.fileId;
+      }
+      return null;
+    }
+
+    async function syncWithGoogleDriveOnConnect() {
+      updateDriveStatusUI('syncing');
+      try {
+        const fid = await findDriveSyncFile();
+        if (fid) {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
+            headers: { Authorization: `Bearer ${driveConfig.accessToken}` }
+          });
+          if (res.ok) {
+            const remoteState = await res.json();
+            if (remoteState && remoteState.years) {
+              const remoteTime = Number(remoteState.updatedAt) || 0;
+              const localTime = Number(appState.updatedAt) || 0;
+              if (remoteTime > localTime) {
+                appState = remoteState;
+                saveState(true);
+                syncQuickPunchDateWithSelection();
+                renderAll();
+                showToast('Datos actualizados desde Google Drive', '☁️');
+              } else {
+                await pushToGoogleDrive(false);
+              }
+            }
+          }
+        } else {
+          await pushToGoogleDrive(false);
+        }
+        driveConfig.lastSync = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        saveDriveConfig();
+        updateDriveStatusUI('connected');
+      } catch (e) {
+        console.error(e);
+        updateDriveStatusUI('configured');
+        showToast('Error sincronizando con Google Drive', '❌');
+      }
+    }
+
+    async function pullFromGoogleDrive(notify = true) {
+      if (!driveConfig.accessToken) return;
+      updateDriveStatusUI('syncing');
+      try {
+        const fid = await findDriveSyncFile();
+        if (!fid) {
+          if (notify) showToast('Aún no existe archivo en Drive', 'ℹ️');
+          updateDriveStatusUI('connected');
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
+          headers: { Authorization: `Bearer ${driveConfig.accessToken}` }
+        });
+        if (!res.ok) throw new Error('Error descargando');
+        const remoteState = await res.json();
+        if (remoteState && remoteState.years) {
+          appState = remoteState;
+          saveState(true);
+          syncQuickPunchDateWithSelection();
+          renderAll();
+          driveConfig.lastSync = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          saveDriveConfig();
+          if (notify) showToast('Descargado de Google Drive', '⬇️');
+        }
+        updateDriveStatusUI('connected');
+      } catch (e) {
+        updateDriveStatusUI('configured');
+        if (notify) showToast('No se pudo descargar de Drive', '❌');
+      }
+    }
+
+    async function pushToGoogleDrive(notify = false) {
+      if (!driveConfig.accessToken) return;
+      updateDriveStatusUI('syncing');
+      try {
+        const fid = await findDriveSyncFile();
+        const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+        const boundary = '-------314159265358979323846';
+        const delimiter = `\r\n--${boundary}\r\n`;
+        const closeDelim = `\r\n--${boundary}--`;
+
+        const multipartBody =
+          delimiter +
+          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+          JSON.stringify(metadata) +
+          delimiter +
+          'Content-Type: application/json\r\n\r\n' +
+          JSON.stringify(appState) +
+          closeDelim;
+
+        const url = fid
+          ? `https://www.googleapis.com/upload/drive/v3/files/${fid}?uploadType=multipart`
+          : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+        const res = await fetch(url, {
+          method: fid ? 'PATCH' : 'POST',
+          headers: {
+            Authorization: `Bearer ${driveConfig.accessToken}`,
+            'Content-Type': `multipart/related; boundary="${boundary}"`
+          },
+          body: multipartBody
+        });
+
+        if (!res.ok) throw new Error('Error subiendo');
+        const data = await res.json();
+        if (data.id) driveConfig.fileId = data.id;
+        driveConfig.lastSync = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        saveDriveConfig();
+        updateDriveStatusUI('connected');
+        if (notify) showToast('Subido a Google Drive', '☁️');
+      } catch (e) {
+        updateDriveStatusUI('configured');
+        if (notify) showToast('Error al subir a Drive', '❌');
+      }
+    }
+
+    function disconnectGoogleDrive() {
+      driveConfig = { clientId: '', accessToken: '', fileId: '', lastSync: '' };
+      localStorage.removeItem(DRIVE_CFG_KEY);
+      const inp = document.getElementById('googleClientIdInput');
+      if (inp) inp.value = '';
+      updateDriveStatusUI('disconnected');
+      showToast('Google Drive desvinculado', '🔌');
+    }
+
+    // =========================================================================
+    // 10. INICIALIZACIÓN SEGURA AL CARGAR EL DOM
+    // =========================================================================
+    function bootstrapApp() {
+      try {
+        applySystemTheme();
+        loadState();
+        loadDriveConfig();
+        syncQuickPunchDateWithSelection();
+        renderAll();
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+        if (driveConfig.clientId) {
+          updateDriveStatusUI('configured');
+        }
+      } catch (err) {
+        console.error('Error inicializando Control de Marcajes:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
