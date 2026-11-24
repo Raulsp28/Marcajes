@@ -30,9 +30,17 @@
     .dark input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    .dark select option {
+      background-color: #1e293b;
+      color: #f1f5f9;
+    }
+    .table-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .table-scroll::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.12); border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -226,21 +234,21 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 uppercase text-[10px] tracking-wider">
-                  <th class="py-2.5 px-2.5 font-bold">Fecha</th>
-                  <th class="py-2.5 px-2 font-bold">Día</th>
-                  <th class="py-2.5 px-2 text-center font-bold">Fiesta</th>
-                  <th class="py-2.5 px-2 font-bold text-emerald-700 dark:text-emerald-400">Ent. Mañana / Motivo</th>
-                  <th class="py-2.5 px-2 font-bold text-amber-700 dark:text-amber-400">Sal. Mañana</th>
-                  <th class="py-2.5 px-2 font-bold text-sky-700 dark:text-sky-400">Ent. Tarde</th>
-                  <th class="py-2.5 px-2 font-bold text-rose-700 dark:text-rose-400">Sal. Tarde</th>
-                  <th class="py-2.5 px-2 text-right font-bold">Total</th>
-                  <th class="py-2.5 px-2 text-right font-bold">Extras</th>
-                  <th class="py-2.5 px-2 font-bold">Comida / Dieta</th>
-                  <th class="py-2.5 px-2.5 text-right font-bold">Precio</th>
+          <div class="overflow-x-auto overflow-y-auto max-h-[70vh] table-scroll relative">
+            <table class="w-full min-w-[820px] text-xs text-left border-collapse">
+              <thead class="sticky top-0 z-20 shadow-xs">
+                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 uppercase text-[10px] tracking-wider">
+                  <th class="py-2.5 px-2.5 font-bold bg-slate-100 dark:bg-slate-800">Fecha</th>
+                  <th class="py-2.5 px-2 font-bold bg-slate-100 dark:bg-slate-800">Día</th>
+                  <th class="py-2.5 px-2 text-center font-bold bg-slate-100 dark:bg-slate-800">Fiesta</th>
+                  <th class="py-2.5 px-2 font-bold text-emerald-700 dark:text-emerald-400 bg-slate-100 dark:bg-slate-800">Ent. Mañana / Motivo</th>
+                  <th class="py-2.5 px-2 font-bold text-amber-700 dark:text-amber-400 bg-slate-100 dark:bg-slate-800">Sal. Mañana</th>
+                  <th class="py-2.5 px-2 font-bold text-sky-700 dark:text-sky-400 bg-slate-100 dark:bg-slate-800">Ent. Tarde</th>
+                  <th class="py-2.5 px-2 font-bold text-rose-700 dark:text-rose-400 bg-slate-100 dark:bg-slate-800">Sal. Tarde</th>
+                  <th class="py-2.5 px-2 text-right font-bold bg-slate-100 dark:bg-slate-800">Total</th>
+                  <th class="py-2.5 px-2 text-right font-bold bg-slate-100 dark:bg-slate-800">Extras</th>
+                  <th class="py-2.5 px-2 font-bold bg-slate-100 dark:bg-slate-800">Comida / Dieta</th>
+                  <th class="py-2.5 px-2.5 text-right font-bold bg-slate-100 dark:bg-slate-800">Precio</th>
                 </tr>
               </thead>
               <tbody id="marcajesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
@@ -1365,7 +1373,7 @@
       `;
 
       const tbody = document.getElementById('marcajesTableBody');
-      const dietaOptions = appState.dietas.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+      const dietaOptions = appState.dietas.map(d => `<option value="${d.name}" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">${d.name}</option>`).join('');
 
       tbody.innerHTML = rows.map((r, idx) => {
         const [isoDate, weekday, fiesta, mi, mo, ti, to, comida, precio] = r;
@@ -1395,18 +1403,18 @@
             </td>
             <td class="py-1.5 px-2">
               ${isHoliday
-                ? `<input type="text" value="${mi || 'FIESTA'}" onchange="updateCell(${idx}, 3, this.value)" class="w-32 bg-white/80 dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">`
-                : `<input type="time" value="${mi || ''}" onchange="updateCell(${idx}, 3, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`
+                ? `<input type="text" value="${mi || 'FIESTA'}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="w-32 bg-white/80 dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">`
+                : `<input type="time" value="${mi || ''}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">`
               }
             </td>
             <td class="py-1.5 px-2">
-              ${isHoliday ? '' : `<input type="time" value="${mo || ''}" onchange="updateCell(${idx}, 4, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+              ${isHoliday ? '' : `<input type="time" value="${mo || ''}" onblur="commitCellEdit(${idx}, 4, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">`}
             </td>
             <td class="py-1.5 px-2">
-              ${isHoliday ? '' : `<input type="time" value="${ti || ''}" onchange="updateCell(${idx}, 5, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+              ${isHoliday ? '' : `<input type="time" value="${ti || ''}" onblur="commitCellEdit(${idx}, 5, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">`}
             </td>
             <td class="py-1.5 px-2">
-              ${isHoliday ? '' : `<input type="time" value="${to || ''}" onchange="updateCell(${idx}, 6, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">`}
+              ${isHoliday ? '' : `<input type="time" value="${to || ''}" onblur="commitCellEdit(${idx}, 6, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">`}
             </td>
             <td class="py-1.5 px-2 text-right font-bold tabular-nums whitespace-nowrap">
               ${metrics.hasData ? minutesToHHMM(metrics.totalMins) : '<span class="text-slate-300 dark:text-slate-700">—</span>'}
@@ -1414,16 +1422,16 @@
             <td class="py-1.5 px-2 text-right whitespace-nowrap">${extraBadge}</td>
             <td class="py-1.5 px-2">
               ${isHoliday ? '' : `
-                <select onchange="updateDieta(${idx}, this.value)" class="bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] max-w-[125px]">
-                  <option value="">— Sin dieta —</option>
+                <select onchange="updateDieta(${idx}, this.value)" class="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] max-w-[135px] focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer">
+                  <option value="" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">— Sin dieta —</option>
                   ${dietaOptions.replace(`value="${comida}"`, `value="${comida}" selected`)}
                 </select>
               `}
             </td>
             <td class="py-1.5 px-2.5 text-right">
               ${isHoliday ? '' : `
-                <input type="number" step="0.01" value="${precio || ''}" placeholder="0.00" onchange="updateCell(${idx}, 8, parseFloat(this.value)||0)"
-                  class="w-16 text-right bg-transparent border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums">
+                <input type="number" step="0.01" value="${precio || ''}" placeholder="0.00" onblur="commitCellEdit(${idx}, 8, parseFloat(this.value)||0)" onkeydown="if(event.key==='Enter') this.blur()"
+                  class="w-16 text-right bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">
               `}
             </td>
           </tr>
@@ -1640,6 +1648,13 @@
     // =========================================================================
     // 8. ACCIONES DE USUARIO Y FICHAJE RÁPIDO
     // =========================================================================
+    function commitCellEdit(rowIdx, colIdx, value) {
+      const yData = getYearData();
+      const current = yData.months[appState.activeMonth][rowIdx][colIdx];
+      if (current === value) return;
+      updateCell(rowIdx, colIdx, value);
+    }
+
     function updateCell(rowIdx, colIdx, value) {
       const yData = getYearData();
       yData.months[appState.activeMonth][rowIdx][colIdx] = value;
