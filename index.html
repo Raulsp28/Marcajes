@@ -230,7 +230,7 @@
             </div>
             <div class="flex items-center gap-2 text-xs">
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-medium">Fiesta / Vac.</span>
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 font-medium">Día Azul</span>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 font-medium">Día Azul / ½ Azul</span>
             </div>
           </div>
 
@@ -420,10 +420,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold">Listado de Días Azules Consumidos</h2>
-              <p class="text-xs text-slate-500">Añade o elimina fechas directamente, o marca cualquier día como "DIA AZUL" en el registro mensual.</p>
+              <p class="text-xs text-slate-500">Añade días completos (1) o medios días (0,5). Cada dos mitades descuentan 1 día completo.</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <input type="date" id="newBlueDayDateInput" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <select id="newBlueDayAmountInput" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer">
+                <option value="1">1 Día</option>
+                <option value="0.5">1/2 Día (0,5)</option>
+              </select>
               <button type="button" onclick="addBlueDayDate()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">+ Añadir Fecha</button>
             </div>
           </div>
@@ -1007,6 +1011,22 @@
     // =========================================================================
     // 5. CÁLCULOS DE HORAS Y FÓRMULAS EXCEL
     // =========================================================================
+    function minutesToHHMM(mins, showSign = false) {
+      const m = Math.round(Number(mins) || 0);
+      const sign = m < 0 ? '-' : (showSign && m > 0 ? '+' : '');
+      const abs = Math.abs(m);
+      const h = Math.floor(abs / 60);
+      const mm = String(abs % 60).padStart(2, '0');
+      return `${sign}${h}:${mm}`;
+    }
+
+    function minutesToTimeInput(mins) {
+      const m = Math.max(0, Math.round(Number(mins) || 0)) % (24 * 60);
+      const h = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `${h}:${mm}`;
+    }
+
     function timeToMinutes(t) {
       if (!t || typeof t !== 'string' || !t.includes(':')) return null;
       const parts = t.trim().split(':');
@@ -1015,86 +1035,86 @@
       if (isNaN(h) || isNaN(m)) return null;
       return h * 60 + m;
     }
-
-    function minutesToHHMM(mins, forceSign = false) {
-      if (mins === null || mins === undefined || isNaN(mins)) return '';
-      const rounded = Math.round(mins);
-      const sign = rounded < 0 ? '-' : (forceSign && rounded > 0 ? '+' : '');
-      const abs = Math.abs(rounded);
-      const h = Math.floor(abs / 60);
-      const m = abs % 60;
-      return `${sign}${h}:${String(m).padStart(2, '0')}`;
-    }
-
-    function minutesToTimeInput(mins) {
-      const clamped = ((Math.round(mins) % 1440) + 1440) % 1440;
-      const h = Math.floor(clamped / 60);
-      const m = clamped % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function parseSignedHHMM(str) {
-      if (!str) return 0;
-      const clean = str.trim();
-      const neg = clean.startsWith('-');
-      const parts = clean.replace(/^[+-]/, '').split(':');
-      const h = parseInt(parts[0], 10) || 0;
-      const m = parseInt(parts[1], 10) || 0;
-      return (neg ? -1 : 1) * (h * 60 + m);
+    function isHalfBlueText(txt) {
+      const up = (txt || '').toUpperCase();
+      return up.includes('AZUL') && (up.includes('1/2') || up.includes('0.5') || up.includes('0,5') || up.includes('MEDIO') || up.includes('MEDIA'));
     }
 
     function calcDayMetrics(row) {
       const [, weekday, fiesta, mi, mo, ti, to, , precio] = row;
       const isHoliday = Number(fiesta) === 1;
+      const isHalfBlue = Number(fiesta) === 2 || (isHoliday && isHalfBlueText(mi));
       const isSaturday = weekday === 'SÁBADO';
       const isSunday = weekday === 'DOMINGO';
-
-      if (isHoliday) {
-        return {
-          totalMins: 480,
-          extraMins: 0,
-          holidayMins: 0,
-          hasData: true,
-          isHoliday: true,
-          isBlueDay: (mi || '').toUpperCase().includes('AZUL')
-        };
-      }
 
       const mIn = timeToMinutes(mi);
       const mOut = timeToMinutes(mo);
       const tIn = timeToMinutes(ti);
       const tOut = timeToMinutes(to);
 
-      let totalMins = 0;
+      let workedMins = 0;
       if (mIn !== null && mOut !== null && tIn !== null && tOut !== null) {
-        totalMins = Math.max(0, mOut - mIn) + Math.max(0, tOut - tIn);
-      } else if (mIn !== null && tOut !== null && mOut === null && tIn === null) {
-        totalMins = Math.max(0, tOut - mIn);
+        workedMins = Math.max(0, mOut - mIn) + Math.max(0, tOut - tIn);
       } else if (mIn !== null && mOut !== null && tIn === null && tOut === null) {
-        totalMins = Math.max(0, mOut - mIn);
+        workedMins = Math.max(0, mOut - mIn);
       } else if (tIn !== null && tOut !== null && mIn === null && mOut === null) {
-        totalMins = Math.max(0, tOut - tIn);
+        workedMins = Math.max(0, tOut - tIn);
+      } else if (mIn !== null && tOut !== null && mOut === null && tIn === null) {
+        workedMins = Math.max(0, tOut - mIn);
       }
 
-      const hasData = totalMins > 0;
+      if (isHalfBlue) {
+        const totalMins = 240 + workedMins;
+        const extraMins = workedMins > 0 ? totalMins - 480 : 0;
+        return {
+          totalMins,
+          extraMins,
+          holidayMins: 0,
+          hasData: true,
+          isHoliday: false,
+          isHalfBlue: true,
+          isBlueDay: true,
+          blueWeight: 0.5,
+          precio: Number(precio) || 0
+        };
+      }
+
+      if (isHoliday) {
+        const isBlue = (mi || '').toUpperCase().includes('AZUL');
+        return {
+          totalMins: 480,
+          extraMins: 0,
+          holidayMins: 0,
+          hasData: true,
+          isHoliday: true,
+          isHalfBlue: false,
+          isBlueDay: isBlue,
+          blueWeight: isBlue ? 1 : 0,
+          precio: 0
+        };
+      }
+
+      const hasData = workedMins > 0;
       let extraMins = 0;
       let holidayMins = 0;
 
       if (hasData) {
         if (isSaturday || isSunday) {
-          holidayMins = totalMins;
+          holidayMins = workedMins;
         } else {
-          extraMins = totalMins - 480;
+          extraMins = workedMins - 480;
         }
       }
 
       return {
-        totalMins,
+        totalMins: workedMins,
         extraMins,
         holidayMins,
         hasData,
         isHoliday: false,
+        isHalfBlue: false,
         isBlueDay: false,
+        blueWeight: 0,
         precio: Number(precio) || 0
       };
     }
@@ -1391,33 +1411,43 @@
       tbody.innerHTML = rows.map((r, idx) => {
         const [isoDate, weekday, fiesta, mi, mo, ti, to, comida, precio] = r;
         const isWeekend = weekday === 'SÁBADO' || weekday === 'DOMINGO';
-        const isHoliday = Number(fiesta) === 1;
-        const isBlue = isHoliday && (mi || '').toUpperCase().includes('AZUL');
+        const isHalfBlue = Number(fiesta) === 2 || (Number(fiesta) === 1 && isHalfBlueText(mi));
+        const isHoliday = Number(fiesta) === 1 && !isHalfBlue;
+        const isBlue = (isHoliday && (mi || '').toUpperCase().includes('AZUL')) || isHalfBlue;
         const metrics = calcDayMetrics(r);
 
         let rowBg = '';
-        if (isBlue) rowBg = 'bg-sky-50/90 dark:bg-sky-950/40';
+        if (isHalfBlue) rowBg = 'bg-sky-50/60 dark:bg-sky-950/25';
+        else if (isBlue) rowBg = 'bg-sky-50/90 dark:bg-sky-950/40';
         else if (isHoliday) rowBg = 'bg-rose-50/80 dark:bg-rose-950/30';
         else if (isWeekend) rowBg = 'bg-slate-100/70 dark:bg-slate-800/40 text-slate-400';
 
         const dateShort = isoDate.split('-').reverse().join('/');
-        const extraBadge = metrics.hasData && !isHoliday && !isWeekend
+        const extraBadge = metrics.hasData && !isHoliday && !isWeekend && (!isHalfBlue || metrics.extraMins !== 0)
           ? `<span class="font-bold tabular-nums ${metrics.extraMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${minutesToHHMM(metrics.extraMins, true)}</span>`
           : (metrics.holidayMins > 0 ? `<span class="font-bold text-indigo-600">+${minutesToHHMM(metrics.holidayMins)}</span>` : '<span class="text-slate-300 dark:text-slate-700">—</span>');
+
+        const stateBtnLabel = isHalfBlue ? '½ Azul' : (isHoliday ? 'Sí' : 'No');
+        const stateBtnClass = isHalfBlue
+          ? 'bg-sky-500 text-white'
+          : (isHoliday ? (isBlue ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 hover:bg-slate-300');
 
         return `
           <tr class="${rowBg} hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition-colors">
             <td class="py-1.5 px-2.5 font-mono text-[11px] whitespace-nowrap font-medium">${dateShort}</td>
             <td class="py-1.5 px-2 font-semibold text-[11px] whitespace-nowrap">${weekday}</td>
             <td class="py-1.5 px-2 text-center">
-              <button type="button" onclick="toggleFiesta(${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${isHoliday ? (isBlue ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 hover:bg-slate-300'}">
-                ${isHoliday ? 'Sí' : 'No'}
+              <button type="button" onclick="toggleFiesta(${idx})" title="Pulsa para alternar: No → Fiesta → 1/2 Día Azul" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer whitespace-nowrap ${stateBtnClass}">
+                ${stateBtnLabel}
               </button>
             </td>
             <td class="py-1.5 px-2">
               ${isHoliday
-                ? `<input type="text" value="${mi || 'FIESTA'}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="w-32 bg-white/80 dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">`
-                : `<input type="time" value="${mi || ''}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">`
+                ? `<input type="text" value="${mi || 'FIESTA'}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="w-32 bg-white/80 dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${isBlue ? 'text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-800' : 'text-rose-700 dark:text-rose-300'}">`
+                : `<div class="flex items-center gap-1">
+                    ${isHalfBlue ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/70 text-sky-700 dark:text-sky-200 text-[10px] font-extrabold whitespace-nowrap">½ AZUL</span>' : ''}
+                    <input type="time" value="${mi || ''}" onblur="commitCellEdit(${idx}, 3, this.value)" onkeydown="if(event.key==='Enter') this.blur()" class="bg-white/60 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[11px] tabular-nums focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                  </div>`
               }
             </td>
             <td class="py-1.5 px-2">
@@ -1509,8 +1539,8 @@
       tbody.innerHTML = MONTHS.map(m => {
         const s = calcMonthSummary(m, y);
         const cobMins = Number(yData.cobradas[m]) || 0;
-        const netMonth = s.extraMins - cobMins;
-        runningBag += netMonth;
+        const netMes = s.extraMins - cobMins;
+        runningBag += netMes;
         totalRealizadas += s.extraMins;
         totalCobradas += cobMins;
 
@@ -1519,18 +1549,28 @@
             <td class="py-2.5 px-4 font-bold">${m}</td>
             <td class="py-2.5 px-4 text-right font-semibold tabular-nums ${s.extraMins >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(s.extraMins, true)}</td>
             <td class="py-2.5 px-4 text-right">
-              <input type="text" value="${cobMins ? minutesToHHMM(cobMins) : ''}" placeholder="0:00" onchange="updateCobrada('${m}', this.value)"
-                class="w-20 text-right bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs tabular-nums">
+              <input type="text" value="${cobMins ? minutesToHHMM(cobMins) : ''}" placeholder="0:00" onchange="updateCobradas('${m}', this.value)"
+                class="w-24 text-right bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs font-semibold tabular-nums">
             </td>
-            <td class="py-2.5 px-4 text-right tabular-nums text-slate-500">${minutesToHHMM(netMonth, true)}</td>
-            <td class="py-2.5 px-4 text-right font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">${minutesToHHMM(runningBag)}</td>
+            <td class="py-2.5 px-4 text-right font-bold tabular-nums ${netMes >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${minutesToHHMM(netMes, true)}</td>
+            <td class="py-2.5 px-4 text-right font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">${minutesToHHMM(runningBag, true)}</td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('totalExtrasRealizadas').textContent = minutesToHHMM(totalRealizadas, true);
       document.getElementById('totalExtrasCobradas').textContent = minutesToHHMM(totalCobradas);
-      document.getElementById('totalBolsaAcumulada').textContent = minutesToHHMM(runningBag);
+      document.getElementById('totalBolsaAcumulada').textContent = minutesToHHMM(runningBag, true);
+    }
+
+    function formatBlueCount(val) {
+      const n = Number(val) || 0;
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    function normalizeBlueEntry(entry) {
+      if (typeof entry === 'string') return { date: entry, amount: 1 };
+      return { date: entry.date, amount: Number(entry.amount) || 1 };
     }
 
     function renderDiasAzulesView() {
@@ -1544,45 +1584,55 @@
         dynamicByYear[yNum] = [];
         MONTHS.forEach(m => {
           (appState.years[yNum].months[m] || []).forEach(r => {
-            if (Number(r[2]) === 1 && (r[3] || '').toUpperCase().includes('AZUL')) {
-              dynamicByYear[yNum].push(r[0]);
+            const isHalf = Number(r[2]) === 2 || (Number(r[2]) === 1 && isHalfBlueText(r[3]));
+            const isFull = Number(r[2]) === 1 && !isHalf && (r[3] || '').toUpperCase().includes('AZUL');
+            if (isHalf) {
+              dynamicByYear[yNum].push({ date: r[0], amount: 0.5 });
+            } else if (isFull) {
+              dynamicByYear[yNum].push({ date: r[0], amount: 1 });
             }
           });
         });
       });
 
-      const allByYear = { ...appState.historicalBlueDays, ...dynamicByYear };
+      const normalizedHist = {};
+      Object.keys(appState.historicalBlueDays).forEach(yStr => {
+        normalizedHist[Number(yStr)] = (appState.historicalBlueDays[yStr] || []).map(normalizeBlueEntry);
+      });
+
+      const allByYear = { ...normalizedHist, ...dynamicByYear };
 
       let totalAvail = 0;
       const quotaBody = document.getElementById('diasAzulesQuotaBody');
       quotaBody.innerHTML = appState.blueDayQuotas.map(q => {
-        const autoCount = allByYear[q.year] ? allByYear[q.year].length : 0;
+        const entries = allByYear[q.year] || [];
+        const autoCount = entries.reduce((acc, item) => acc + (Number(item.amount) || 1), 0);
         const usedCount = q.fixedUsed !== null && q.fixedUsed !== undefined ? Number(q.fixedUsed) : autoCount;
-        const balance = q.days - usedCount;
-        totalAvail += balance;
+        const balance = Math.round((q.days - usedCount) * 100) / 100;
+        totalAvail = Math.round((totalAvail + balance) * 100) / 100;
         return `
           <tr>
             <td class="py-2 px-3 font-bold">${q.year}</td>
             <td class="py-2 px-3 text-center">
-              <input type="number" min="0" value="${q.days}" onchange="updateQuotaDays(${q.year}, parseInt(this.value)||0)"
+              <input type="number" step="0.5" min="0" value="${q.days}" onchange="updateQuotaDays(${q.year}, parseFloat(this.value)||0)"
                 class="w-14 text-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded py-0.5 font-bold tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </td>
             <td class="py-2 px-3 text-center">
               <div class="inline-flex items-center gap-1">
-                <input type="number" min="0" value="${usedCount}" onchange="updateQuotaUsed(${q.year}, this.value)"
+                <input type="number" step="0.5" min="0" value="${usedCount}" onchange="updateQuotaUsed(${q.year}, this.value)"
                   title="Editar días consumidos manualmente (vaciar para cálculo automático)"
                   class="w-14 text-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded py-0.5 font-semibold tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 ${q.fixedUsed !== null && q.fixedUsed !== undefined && allByYear[q.year]
-                  ? `<button type="button" onclick="resetQuotaUsedAuto(${q.year})" title="Volver a sincronizar con fechas (${autoCount})" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">↺</button>`
+                  ? `<button type="button" onclick="resetQuotaUsedAuto(${q.year})" title="Volver a sincronizar con fechas (${formatBlueCount(autoCount)})" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">↺</button>`
                   : ''}
               </div>
             </td>
-            <td class="py-2 px-3 text-right font-extrabold tabular-nums ${balance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${balance}</td>
+            <td class="py-2 px-3 text-right font-extrabold tabular-nums ${balance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBlueCount(balance)}</td>
           </tr>
         `;
       }).join('');
 
-      document.getElementById('diasAzulesDisponibles').textContent = totalAvail;
+      document.getElementById('diasAzulesDisponibles').textContent = formatBlueCount(totalAvail);
 
       const listContainer = document.getElementById('diasAzulesListContainer');
       const displayYears = Array.from(new Set([
@@ -1591,20 +1641,24 @@
       ])).sort((a, b) => a - b);
 
       listContainer.innerHTML = displayYears.map(yr => {
-        const dates = (allByYear[yr] || []).slice().sort();
+        const entries = (allByYear[yr] || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+        const yearSum = entries.reduce((acc, item) => acc + (Number(item.amount) || 1), 0);
         return `
           <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50">
             <div class="flex justify-between items-center mb-2">
               <span class="font-extrabold text-sky-700 dark:text-sky-300 text-xs">Año ${yr}</span>
-              <span class="text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full">${dates.length} días</span>
+              <span class="text-[11px] font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full">${formatBlueCount(yearSum)} ${yearSum === 1 ? 'día' : 'días'}</span>
             </div>
             <ul class="space-y-1 text-xs">
-              ${dates.length === 0
+              ${entries.length === 0
                 ? '<li class="text-slate-400 italic">Ninguno registrado</li>'
-                : dates.map(d => `
+                : entries.map(item => `
                   <li class="flex items-center justify-between font-mono text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 px-2 py-1 rounded-md">
-                    <span>📅 ${d.split('-').reverse().join('/')}</span>
-                    <button type="button" onclick="removeBlueDayDate('${d}')" title="Quitar día azul" class="text-rose-500 hover:text-rose-700 font-sans font-bold text-[11px] px-1 cursor-pointer">✕</button>
+                    <span class="flex items-center gap-1.5">
+                      <span>📅 ${item.date.split('-').reverse().join('/')}</span>
+                      ${item.amount === 0.5 ? '<span class="font-sans text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-sky-200 text-sky-800 dark:bg-sky-900 dark:text-sky-200">½ día</span>' : ''}
+                    </span>
+                    <button type="button" onclick="removeBlueDayDate('${item.date}')" title="Quitar día azul" class="text-rose-500 hover:text-rose-700 font-sans font-bold text-[11px] px-1 cursor-pointer">✕</button>
                   </li>
                 `).join('')}
             </ul>
@@ -1696,7 +1750,12 @@
 
     function updateCell(rowIdx, colIdx, value) {
       const yData = getYearData();
-      yData.months[appState.activeMonth][rowIdx][colIdx] = value;
+      const row = yData.months[appState.activeMonth][rowIdx];
+      row[colIdx] = value;
+      if (colIdx === 3 && Number(row[2]) === 1 && isHalfBlueText(value)) {
+        row[2] = 2;
+        row[3] = '';
+      }
       saveState();
       renderMonthlyView();
       showToast('Marcaje actualizado');
@@ -1705,17 +1764,27 @@
     function toggleFiesta(rowIdx) {
       const yData = getYearData();
       const row = yData.months[appState.activeMonth][rowIdx];
-      const next = Number(row[2]) === 1 ? 0 : 1;
-      row[2] = next;
-      if (next === 1) {
+      const cur = Number(row[2]) || 0;
+      if (cur === 0) {
+        row[2] = 1;
         if (!row[3] || row[3].includes(':')) row[3] = 'FIESTA';
         row[4] = ''; row[5] = ''; row[6] = ''; row[7] = ''; row[8] = 0;
-      } else {
+        saveState();
+        renderMonthlyView();
+        showToast('Marcado como festivo (8:00h)');
+      } else if (cur === 1) {
+        row[2] = 2;
         row[3] = '';
+        saveState();
+        renderMonthlyView();
+        showToast('Marcado como 1/2 Día Azul (4:00h + marcajes)', '🟦');
+      } else {
+        row[2] = 0;
+        row[3] = '';
+        saveState();
+        renderMonthlyView();
+        showToast('Festivo / Día azul desmarcado');
       }
-      saveState();
-      renderMonthlyView();
-      showToast(next === 1 ? 'Marcado como festivo (8:00h)' : 'Festivo desmarcado');
     }
 
     function updateDieta(rowIdx, dietaName) {
@@ -1738,28 +1807,45 @@
       showToast('Tarifas actualizadas');
     }
 
-    function updateCarryOver(val) {
+    function updateCarryOver(hhmmStr) {
+      const mins = timeToMinutes(hhmmStr);
       const yData = getYearData();
-      yData.carryOverMinutes = parseSignedHHMM(val);
+      if (mins !== null) {
+        yData.carryOverMinutes = mins;
+      } else {
+        const numH = parseFloat(hhmmStr);
+        if (!isNaN(numH)) yData.carryOverMinutes = Math.round(numH * 60);
+      }
       saveState();
       renderExtrasView();
-      showToast('Bolsa anterior actualizada');
+      showToast('Saldo inicial actualizado');
     }
 
-    function updateCobrada(month, val) {
+    function updateCobradas(monthName, hhmmStr) {
       const yData = getYearData();
-      yData.cobradas[month] = parseSignedHHMM(val);
+      if (!hhmmStr || !hhmmStr.trim()) {
+        yData.cobradas[monthName] = 0;
+      } else {
+        const mins = timeToMinutes(hhmmStr);
+        if (mins !== null) yData.cobradas[monthName] = mins;
+        else {
+          const h = parseFloat(hhmmStr);
+          yData.cobradas[monthName] = isNaN(h) ? 0 : Math.round(h * 60);
+        }
+      }
       saveState();
       renderExtrasView();
-      showToast(`Horas cobradas en ${month} guardadas`);
+      showToast('Bolsa de horas actualizada');
     }
 
     function updateQuotaDays(year, days) {
       const item = appState.blueDayQuotas.find(q => q.year === year);
-      if (item) item.days = days;
-      saveState();
-      renderDiasAzulesView();
-      showToast('Cupo disponible actualizado');
+      if (item) {
+        item.days = days;
+        saveState();
+        renderDiasAzulesView();
+        showToast('Cupo actualizado');
+      }
     }
 
     function updateQuotaUsed(year, rawVal) {
@@ -1768,7 +1854,7 @@
       if (rawVal === '' || rawVal === null) {
         item.fixedUsed = null;
       } else {
-        item.fixedUsed = Math.max(0, parseInt(rawVal, 10) || 0);
+        item.fixedUsed = Math.max(0, parseFloat(rawVal) || 0);
       }
       saveState();
       renderDiasAzulesView();
@@ -1787,6 +1873,7 @@
 
     function addBlueDayDate() {
       const dateStr = document.getElementById('newBlueDayDateInput').value;
+      const amount = parseFloat(document.getElementById('newBlueDayAmountInput')?.value) || 1;
       if (!dateStr) {
         showToast('Selecciona una fecha primero', '⚠️');
         return;
@@ -1802,9 +1889,14 @@
         MONTHS.forEach(m => {
           (appState.years[yr].months[m] || []).forEach(r => {
             if (r[0] === dateStr) {
-              r[2] = 1;
-              r[3] = 'DIA AZUL';
-              r[4] = ''; r[5] = ''; r[6] = ''; r[7] = ''; r[8] = 0;
+              if (amount === 0.5) {
+                r[2] = 2;
+                if (r[3] && !r[3].includes(':')) r[3] = '';
+              } else {
+                r[2] = 1;
+                r[3] = 'DIA AZUL';
+                r[4] = ''; r[5] = ''; r[6] = ''; r[7] = ''; r[8] = 0;
+              }
               updatedInCalendar = true;
             }
           });
@@ -1816,8 +1908,11 @@
       } else {
         if (!appState.historicalBlueDays) appState.historicalBlueDays = {};
         if (!appState.historicalBlueDays[yr]) appState.historicalBlueDays[yr] = [];
-        if (!appState.historicalBlueDays[yr].includes(dateStr)) {
-          appState.historicalBlueDays[yr].push(dateStr);
+        const existingIdx = appState.historicalBlueDays[yr].findIndex(item => normalizeBlueEntry(item).date === dateStr);
+        if (existingIdx >= 0) {
+          appState.historicalBlueDays[yr][existingIdx] = { date: dateStr, amount };
+        } else {
+          appState.historicalBlueDays[yr].push({ date: dateStr, amount });
         }
       }
 
@@ -1829,7 +1924,7 @@
       document.getElementById('newBlueDayDateInput').value = '';
       saveState();
       renderDiasAzulesView();
-      showToast(`Día azul (${dateStr.split('-').reverse().join('/')}) añadido`, '🟦');
+      showToast(`${amount === 0.5 ? '1/2 Día azul' : 'Día azul'} (${dateStr.split('-').reverse().join('/')}) añadido`, '🟦');
     }
 
     function removeBlueDayDate(dateStr) {
@@ -1837,14 +1932,16 @@
       if (appState.years[yr]) {
         MONTHS.forEach(m => {
           (appState.years[yr].months[m] || []).forEach(r => {
-            if (r[0] === dateStr && (r[3] || '').toUpperCase().includes('AZUL')) {
+            const isHalf = Number(r[2]) === 2;
+            const isFullBlue = Number(r[2]) === 1 && (r[3] || '').toUpperCase().includes('AZUL');
+            if (r[0] === dateStr && (isHalf || isFullBlue)) {
               r[2] = 0;
-              r[3] = '';
+              if (isFullBlue) r[3] = '';
             }
           });
         });
       } else if (appState.historicalBlueDays && appState.historicalBlueDays[yr]) {
-        appState.historicalBlueDays[yr] = appState.historicalBlueDays[yr].filter(d => d !== dateStr);
+        appState.historicalBlueDays[yr] = appState.historicalBlueDays[yr].filter(d => normalizeBlueEntry(d).date !== dateStr);
       }
 
       const quotaItem = appState.blueDayQuotas.find(q => Number(q.year) === yr);
